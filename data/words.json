@@ -1,0 +1,20 @@
+[
+{"id":"water","en":"water","ur":"پانی","urTr":"paani","pa":"پانی","paTr":"paani"},
+{"id":"bread","en":"bread / roti","ur":"روٹی","urTr":"roti","pa":"روٹی","paTr":"roti"},
+{"id":"house","en":"house / home","ur":"گھر","urTr":"ghar","pa":"گھر","paTr":"ghar"},
+{"id":"what","en":"what (question word)","ur":"کیا","urTr":"kya","pa":"کی","paTr":"ki"},
+{"id":"where","en":"where (question word)","ur":"کہاں","urTr":"kahan","pa":"کتھے","paTr":"kithe"},
+{"id":"why","en":"why (question word)","ur":"کیوں","urTr":"kyun","pa":"کیوں","paTr":"kyon"},
+{"id":"howmuch","en":"how much / how many","ur":"کتنا","urTr":"kitna","pa":"کنا","paTr":"kinna"},
+{"id":"yes","en":"yes","ur":"ہاں","urTr":"haan","pa":"ہاں","paTr":"haan"},
+{"id":"no","en":"no / not","ur":"نہیں","urTr":"nahin","pa":"نئیں","paTr":"nai"},
+{"id":"come","en":"come! (command)","ur":"آؤ","urTr":"aao","pa":"آ","paTr":"aa"},
+{"id":"go","en":"go! (command)","ur":"جاؤ","urTr":"jao","pa":"جا","paTr":"ja"},
+{"id":"eat","en":"eat! (command)","ur":"کھاؤ","urTr":"khao","pa":"کھا","paTr":"kha"},
+{"id":"sit","en":"sit! (command)","ur":"بیٹھو","urTr":"baitho","pa":"بیٹھو","paTr":"baitho"},
+{"id":"you","en":"you (informal)","ur":"تم","urTr":"tum","pa":"توں","paTr":"toon"},
+{"id":"i","en":"I","ur":"میں","urTr":"main","pa":"میں","paTr":"main"},
+{"id":"good","en":"good","ur":"اچھا","urTr":"accha","pa":"چنگا","paTr":"changa"},
+{"id":"now","en":"now","ur":"اب","urTr":"ab","pa":"ہُن","paTr":"hun"},
+{"id":"today","en":"today","ur":"آج","urTr":"aaj","pa":"اج","paTr":"ajj"}
+]
