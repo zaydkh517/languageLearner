@@ -1,5 +1,16 @@
-// Cache-first so the app works offline; bump V when files change.
-const V='z1',F=['./','index.html','app.js','style.css','data/words.json','icon.svg'];
-addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F))));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x))))));
-addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+// Service worker: serves files from cache first so the app works offline.
+// Bump CACHE whenever any listed file changes, or phones keep the old version.
+const CACHE = 'learnurdu-1';
+const FILES = ['./', 'index.html', 'app.js', 'style.css', 'data/words.json', 'icon.svg'];
+
+addEventListener('install', e =>
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
+
+// Delete caches from older versions.
+addEventListener('activate', e =>
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))));
+
+addEventListener('fetch', e =>
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request))));

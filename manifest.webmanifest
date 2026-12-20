@@ -1,1 +1,9 @@
-{"name":"Zubaan","short_name":"Zubaan","start_url":".","display":"standalone","background_color":"#58cc02","theme_color":"#58cc02","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "LearnUrdu",
+  "short_name": "LearnUrdu",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#58cc02",
+  "theme_color": "#58cc02",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
