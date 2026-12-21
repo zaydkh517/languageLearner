@@ -6,7 +6,7 @@ Run from the project root:  python3 tools/validate.py
 import json, re, sys
 
 POS = {'noun', 'pronoun', 'verb', 'adjective', 'adverb', 'postposition',
-       'conjunction', 'question', 'auxiliary', 'particle', 'interjection'}
+       'conjunction', 'question', 'auxiliary', 'particle', 'interjection', 'number'}
 TYPES = {'statement', 'question', 'command'}
 errors = []
 
@@ -55,6 +55,8 @@ valid = {f'w:{w["id"]}' for w in words} | {f's:{s["id"]}' for s in sentences}
 valid |= {f'e:{wid}:{n}' for wid, lst in examples.items() for n in range(len(lst))}
 for k in sorted(approved - valid): err(f'verified.json has unknown key {k}')
 
+few = sum(1 for w in words if len(examples.get(w['id'], [])) < 3)
+print(f'{few} words have fewer than 3 examples')
 print(f'{len(words)} words, {sum(map(len, examples.values()))} examples, '
       f'{len(sentences)} sentences, {len(approved)} approved')
 if errors:

@@ -1,0 +1,77 @@
+// Browser smoke test: node tests/smoke.mjs   (needs Chrome, Python 3 and node 22+)
+// Starts its own local server and a fresh headless Chrome, and stops only those two.
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+import { readFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
+const words = read('words'), examples = read('examples'), sentences = read('sentences');
+const freePort = () => new Promise(r => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const sitePort = await freePort(), cdpPort = await freePort();
+const root = new URL('..', import.meta.url).pathname;
+const server = spawn('python3', ['-m', 'http.server', sitePort, '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'lu-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+const stop = () => { server.kill(); chrome.kill(); };
+
+let ws, id = 0; const pending = {}, errors = [];
+try {
+  let targets;
+  for (let i = 0; i < 40 && !targets; i++) { await wait(250); targets = await fetch(`http://127.0.0.1:${cdpPort}/json`).then(r => r.json()).catch(() => null); }
+  ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise(r => ws.onopen = r);
+  ws.onmessage = e => { const m = JSON.parse(e.data);
+    if (m.id && pending[m.id]) pending[m.id](m.result);
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
+  const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  const run = async js => { const r = (await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true })).result; return r.value ?? r.description; };
+  const load = async path => { await send('Page.navigate', { url: `http://localhost:${sitePort}/${path}` }); await wait(1500); };
+  let failed = 0;
+  const check = (name, ok, info = '') => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : info); };
+  await send('Runtime.enable'); await send('Page.enable');
+
+  await load(''); await run('localStorage.clear()'); await load('');
+  check('app loads all the data', await run('words.length') === words.length && await run('sentences.length') === sentences.length);
+
+  await run("showTab('words')");
+  const shown = Math.min(50, words.length);
+  check('word bank pages 50 at a time', await run("document.querySelectorAll('.card.word').length") === shown);
+  check('"Show more" count is right', (await run("document.querySelector('#view').innerText")).includes(`Show more (${words.length - shown} left)`));
+  await run("document.querySelector('#search').value='where'; wordLimit = PAGE_SIZE; renderWordList()");
+  check('search finds a word', await run("document.querySelectorAll('.card.word').length") >= 1);
+
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const noColor = [...new Set(words.map(w => w.pos))].filter(p => !css.includes(`.pos-${p}`));
+  check('every part of speech has a color', noColor.length === 0, noColor.join(','));
+
+  await run("showTab('grammar')");
+  const gtext = await run("document.querySelector('#view').innerText");
+  check('grammar tab lists sentences', gtext.includes(sentences[sentences.length - 1].en), sentences[sentences.length - 1].en);
+  await run("setMode('quiz')");
+  let quizOk = true;
+  for (let i = 0; i < 60; i++) { quizOk = quizOk && await run('grammar.q.options.length >= 2'); await run('answerQuiz(0)'); await run('nextQuiz()'); }
+  check('grammar quiz runs 60 questions', quizOk);
+
+  await run("showTab('practice')");
+  check('practice tab renders', (await run("document.querySelector('#view').innerText")).length > 20);
+  await run("showTab('learn')");
+  check('learn tab renders', (await run("document.querySelector('#view').innerText")).length > 20);
+  await run("showTab('profile')");
+  check('profile tab renders', (await run("document.querySelector('#view').innerText")).includes('Verified'));
+
+  await run("verified = new Set(['w:water']); toggleVerifiedOnly()");
+  check('verified-only hides unapproved words', await run('pool().length') === 1);
+  await run('toggleVerifiedOnly()');
+
+  await load('review.html');
+  const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length;
+  check('review page queues every word, example and sentence', await run('items.length') === need, `${await run('items.length')} vs ${need}`);
+
+  check('no JavaScript errors', errors.length === 0, errors.join(' | '));
+  console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+  process.exitCode = failed ? 1 : 0;
+} finally { stop(); }
