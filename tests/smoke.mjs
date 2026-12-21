@@ -71,6 +71,12 @@ try {
   const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length;
   check('review page queues every word, example and sentence', await run('items.length') === need, `${await run('items.length')} vs ${need}`);
 
+  check('no send-so-far button before any answer', !(await run("document.body.innerText")).includes('done so far'));
+  await run('approve()');
+  check('send-so-far button appears after one answer', (await run("document.body.innerText")).includes("done so far (1)"));
+  await run('sendSoFar()');
+  check('send-so-far fills the results box', JSON.parse(await run("document.querySelector('#out').value")).approved.length === 1);
+
   check('no JavaScript errors', errors.length === 0, errors.join(' | '));
   console.log(failed ? `\n${failed} FAILED` : '\nall passed');
   process.exitCode = failed ? 1 : 0;

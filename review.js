@@ -71,7 +71,18 @@ function render() {
     <div class="row">
       <button class="btn red" onclick="needsFix()">✗ Needs a fix</button>
       <button class="btn" onclick="approve()">✓ Looks right</button>
-    </div>`;
+    </div>
+    ${results.approved.length + results.fixes.length ? `
+    <button class="btn ghost" onclick="sendSoFar()">Send what I've done so far (${results.approved.length + results.fixes.length})</button>
+    <textarea id="out" rows="4" readonly hidden></textarea>` : ''}`;
+}
+
+// Send partial results without finishing the queue. Sending again later includes everything so far.
+async function sendSoFar() {
+  const box = document.querySelector('#out');
+  box.value = JSON.stringify({ date: new Date().toISOString().slice(0, 10), ...results });
+  box.hidden = false;
+  await sendResults();
 }
 
 function approve() {
