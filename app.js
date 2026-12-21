@@ -1,98 +1,210 @@
-// LearnUrdu: flashcards with spaced repetition, a word bank, and grammar breakdowns.
+// LearnUrdu: flashcards, word bank, grammar breakdowns and a grammar quiz.
 // All progress lives in localStorage on this device.
 
 const STORAGE_KEY = 'learnurdu1';
-const REVIEW_GAPS = [0, 1, 3, 7, 14]; // days until next review, indexed by box (0-4)
-const NEW_PER_DAY = 10;               // brand-new cards introduced per day
+const MIN = 60e3;
+const DAY = 864e5;
+
+// Spaced repetition. A card's "box" (0-5) sets how long until it is due again,
+// and the box also decides the mastery level shown to the learner.
+const GAPS = [0, 10 * MIN, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+const LEVELS = ['needs work', 'basic', 'basic', 'proficient', 'proficient', 'mastered'];
+const LEVEL_ORDER = ['new', 'needs work', 'basic', 'proficient', 'mastered'];
+const MAX_BOX = GAPS.length - 1;
+const EXAMPLE_LEVELS = ['proficient', 'mastered']; // example sentences unlock here
+
+const RETRY_AFTER = 3;  // a missed card comes back after this many other cards
+const MAX_REVIEWS = 20; // due reviews per session
+const AHEAD_SIZE = 10;  // cards per "review ahead" session
 
 const view = document.querySelector('#view');
 
-// Whole days since 1970 in the user's LOCAL time, so "a new day" starts at
+let words = [];     // data/words.json
+let sentences = []; // data/sentences.json
+let examples = {};  // data/examples.json, keyed by word id
+let posList = [];   // every part of speech in use (for quiz answer choices)
+
+let session = null; // { queue, total, right, wrong } for the current practice run
+let revealed = false;
+let grammar = { mode: 'learn', lang: 'ur', id: null, token: null, q: null };
+
+// ---------- Saved progress ----------
+
+// Card shape: { box, due (ms timestamp), right, wrong, miss (last answer was wrong) }.
+let state = loadState();
+const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+function loadState() {
+  try {
+    return migrate(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+  } catch {
+    return migrate({ cards: {}, xp: 0, streak: 0, last: 0 });
+  }
+}
+
+// Fill in fields added in later versions and convert the old "due in whole days" format.
+function migrate(s) {
+  for (const c of Object.values(s.cards)) {
+    if (c.due < 1e11) c.due *= DAY;
+    c.right ??= 0;
+    c.wrong ??= 0;
+    c.miss ??= false;
+  }
+  s.quiz ??= { right: 0, wrong: 0 };
+  return s;
+}
+
+// Whole days since 1970 in the user's LOCAL time, so a streak day starts at
 // local midnight (plain Date.now()/864e5 would roll over at midnight UTC).
 function today() {
   const now = new Date();
-  return Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5);
+  return Math.floor((now.getTime() - now.getTimezoneOffset() * MIN) / DAY);
 }
 
-let words = [];      // data/words.json
-let sentences = [];  // data/sentences.json
-let current = null;  // card being practiced
-let revealed = false;
-let grammar = { id: null, lang: 'ur', token: null }; // what the Grammar tab is showing
+// ---------- Mastery ----------
 
-// Progress: per-card box + due day + first-seen day, plus XP and streak.
-let state = JSON.parse(
-  localStorage.getItem(STORAGE_KEY) || '{"cards":{},"xp":0,"streak":0,"last":0}'
-);
-const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-// Cards to practice now: reviews that are due, then new cards up to the daily cap.
-function reviewQueue() {
-  const reviews = words.filter(w => state.cards[w.id] && state.cards[w.id].due <= today());
-  const introducedToday = Object.values(state.cards).filter(c => c.first === today()).length;
-  const fresh = words
-    .filter(w => !state.cards[w.id])
-    .slice(0, Math.max(0, NEW_PER_DAY - introducedToday));
-  return [...reviews, ...fresh];
+function levelOf(id) {
+  const card = state.cards[id];
+  if (!card) return 'new';
+  return card.miss ? 'needs work' : LEVELS[card.box];
 }
 
-// Record an answer: right moves the card up a box, wrong sends it back to box 0.
+const exampleUnlocked = id => EXAMPLE_LEVELS.includes(levelOf(id));
+
+function levelCounts() {
+  const counts = Object.fromEntries(LEVEL_ORDER.map(l => [l, 0]));
+  words.forEach(w => counts[levelOf(w.id)]++);
+  return counts;
+}
+
+// ---------- Practice sessions ----------
+
+// Build the list of cards for one practice run.
+function buildSession(kind, n = 0) {
+  const now = Date.now();
+  const card = w => state.cards[w.id];
+  let list = [];
+
+  if (kind === 'due') {          // reviews whose time has come, oldest first
+    list = words.filter(w => card(w)?.due <= now)
+                .sort((a, b) => card(a).due - card(b).due)
+                .slice(0, MAX_REVIEWS);
+  } else if (kind === 'new') {   // words never seen, in bank order
+    list = words.filter(w => !card(w)).slice(0, n);
+  } else if (kind === 'ahead') { // not due yet: weakest first
+    list = words.filter(w => card(w)?.due > now)
+                .sort((a, b) => card(a).box - card(b).box || card(a).due - card(b).due)
+                .slice(0, AHEAD_SIZE);
+  }
+  return { queue: list, total: list.length, right: 0, wrong: 0 };
+}
+
+function startSession(kind, n) {
+  session = buildSession(kind, n);
+  revealed = false;
+  showTab('practice');
+}
+
+// Record an answer for the card on top of the queue.
 function grade(correct) {
-  const card = state.cards[current.id] || { box: 0, first: today() };
-  card.box = correct ? Math.min(card.box + 1, 4) : 0;
-  card.due = today() + (correct ? REVIEW_GAPS[card.box] || 1 : 0);
-  state.cards[current.id] = card;
+  const word = session.queue.shift();
+  const card = state.cards[word.id] || { box: 0, due: 0, right: 0, wrong: 0, miss: false };
+  const wasDue = card.due <= Date.now(); // practicing early must not inflate mastery
 
-  if (correct) state.xp += 10;
+  if (correct) {
+    card.right++;
+    card.miss = false;
+    session.right++;
+    if (wasDue) {
+      card.box = Math.min(card.box + 1, MAX_BOX);
+      card.due = Date.now() + GAPS[card.box];
+      state.xp += 10;
+    } else {
+      state.xp += 2;
+    }
+  } else {
+    card.wrong++;
+    card.miss = true;
+    card.box = Math.max(0, card.box - 2);
+    card.due = Date.now();
+    session.wrong++;
+    // Shuffle the missed card back in a few cards later instead of asking again right away.
+    session.queue.splice(Math.min(RETRY_AFTER, session.queue.length), 0, word);
+  }
+  state.cards[word.id] = card;
 
-  // Streak grows if the last review was yesterday, otherwise restarts at 1.
+  // Streak grows if the last activity was yesterday, otherwise restarts at 1.
   if (state.last !== today()) {
     state.streak = state.last === today() - 1 ? state.streak + 1 : 1;
     state.last = today();
   }
 
   save();
-  current = null;
   revealed = false;
   showTab('practice');
 }
 
-// Small colored label for a part of speech (color comes from the pos-* CSS class).
-const posPill = pos => `<span class="pill pos-${pos}">${pos}</span>`;
+// "8 min", "3 hours", "2 days"
+function formatWait(ms) {
+  if (ms < 60 * MIN) return `${Math.max(1, Math.round(ms / MIN))} min`;
+  if (ms < 2 * DAY) return `${Math.round(ms / (60 * MIN))} hours`;
+  return `${Math.round(ms / DAY)} days`;
+}
 
-// One render function per tab.
+// ---------- Small HTML helpers ----------
+
+const slug = s => s.replace(' ', '-');
+const posPill = pos => `<span class="pill pos-${pos}">${pos}</span>`;
+const levelPill = level => `<span class="pill lvl-${slug(level)}">${level}</span>`;
+const typePill = type => `<span class="pill type-${type}">${type}</span>`;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+
+function exampleBlock(id) {
+  const e = examples[id];
+  if (!e) return '';
+  return `
+    <div class="example">
+      <div class="ur small" dir="rtl">${e.ur}</div>
+      <div class="tr">${e.urTr}</div>
+      <div class="pa"><span dir="rtl">${e.pa}</span> · ${e.paTr}</div>
+      <div>${e.en}</div>
+    </div>`;
+}
+
+const lockedHint = '<p class="note">🔒 Example sentence unlocks at Proficient.</p>';
+const exampleFor = id => exampleUnlocked(id) ? exampleBlock(id) : lockedHint;
+
+// ---------- Tabs ----------
+
 const tabs = {
   learn() {
-    const queue = reviewQueue();
-    const reviews = queue.filter(w => state.cards[w.id]).length;
+    const counts = levelCounts();
+    const dueNow = words.filter(w => state.cards[w.id]?.due <= Date.now()).length;
     view.innerHTML = `
       <div class="card">
-        <h2>Welcome!</h2>
-        <p>${words.length} words in the bank, ${sentences.length} sentences to dissect.</p>
-        <p>Today: ${reviews} to review, ${queue.length - reviews} new.</p>
+        <h2>Your words</h2>
+        <div class="levels">
+          ${LEVEL_ORDER.map(l => `<div><b>${counts[l]}</b>${levelPill(l)}</div>`).join('')}
+        </div>
+        <p class="tr">${words.length} words · ${dueNow} due for review now</p>
       </div>
-      <button class="btn" onclick="showTab('practice')">Practice now</button>
-      <button class="btn grey" onclick="showTab('grammar')">Dissect a sentence</button>`;
+      <button class="btn" onclick="session = null; showTab('practice')">Practice</button>
+      <button class="btn grey" onclick="showTab('grammar')">Grammar</button>`;
   },
 
   practice() {
-    current = current || reviewQueue()[0];
-    if (!current) {
-      view.innerHTML = `
-        <div class="card">
-          <h2>All caught up 🎉</h2>
-          <p>Come back later for more reviews.</p>
-        </div>`;
-      return;
-    }
+    if (!session) session = buildSession('due');
+    if (!session.queue.length) return sessionEnd();
 
-    // Front shows the Urdu script; the answer reveals meaning, part of speech and Punjabi.
+    const word = session.queue[0];
     const answer = revealed
       ? `<hr>
-         <h3>${current.en}</h3>
-         ${posPill(current.pos)}
-         ${current.note ? `<p class="note">${current.note}</p>` : ''}
-         <div class="pa">Punjabi: <span dir="rtl">${current.pa}</span> (${current.paTr})</div>`
+         <h3>${word.en}</h3>
+         ${posPill(word.pos)} ${levelPill(levelOf(word.id))}
+         ${word.note ? `<p class="note">${word.note}</p>` : ''}
+         <div class="pa">Punjabi: <span dir="rtl">${word.pa}</span> (${word.paTr})</div>
+         ${exampleFor(word.id)}`
       : '';
     const buttons = revealed
       ? `<div class="row">
@@ -102,22 +214,25 @@ const tabs = {
       : `<button class="btn grey" onclick="revealed = true; showTab('practice')">Show answer</button>`;
 
     view.innerHTML = `
+      <p class="tr">${session.queue.length} left</p>
       <div class="card">
-        <div class="ur">${current.ur}</div>
-        <div class="tr">${current.urTr}</div>
+        <div class="ur">${word.ur}</div>
+        <div class="tr">${word.urTr}</div>
         ${answer}
       </div>
       ${buttons}`;
   },
 
   words() {
-    const posOptions = [...new Set(words.map(w => w.pos))]
-      .map(p => `<option value="${p}">${p}</option>`).join('');
+    const options = list => list.map(x => `<option value="${x}">${x}</option>`).join('');
     view.innerHTML = `
+      <input id="search" placeholder="Search..." oninput="renderWordList()">
       <div class="row">
-        <input id="search" placeholder="Search..." oninput="renderWordList()">
         <select id="posFilter" onchange="renderWordList()">
-          <option value="all">All types</option>${posOptions}
+          <option value="all">All types</option>${options(posList)}
+        </select>
+        <select id="levelFilter" onchange="renderWordList()">
+          <option value="all">All levels</option>${options(LEVEL_ORDER)}
         </select>
       </div>
       <div id="wordList"></div>`;
@@ -126,13 +241,32 @@ const tabs = {
 
   grammar() {
     const sentence = sentences.find(s => s.id === grammar.id);
-    view.innerHTML = sentence ? sentenceDetail(sentence) : sentenceList();
+    let body;
+    if (grammar.mode === 'quiz') body = quizView();
+    else body = sentence ? sentenceDetail(sentence) : sentenceList();
+
+    view.innerHTML = `
+      <div class="row">
+        <button class="btn ${grammar.mode === 'learn' ? '' : 'grey'}" onclick="setMode('learn')">Sentences</button>
+        <button class="btn ${grammar.mode === 'quiz' ? '' : 'grey'}" onclick="setMode('quiz')">Quiz</button>
+      </div>
+      <div class="row">
+        <button class="btn small ${grammar.lang === 'ur' ? '' : 'grey'}" onclick="setLang('ur')">Urdu</button>
+        <button class="btn small ${grammar.lang === 'pa' ? '' : 'grey'}" onclick="setLang('pa')">Punjabi</button>
+      </div>
+      ${body}`;
   },
 
   profile() {
+    const counts = levelCounts();
+    const quizTotal = state.quiz.right + state.quiz.wrong;
     view.innerHTML = `
       <div class="card">
         <h2>${state.xp} XP · ${state.streak}-day streak</h2>
+        <div class="levels">
+          ${LEVEL_ORDER.map(l => `<div><b>${counts[l]}</b>${levelPill(l)}</div>`).join('')}
+        </div>
+        <p class="tr">Grammar quiz: ${state.quiz.right} of ${quizTotal} right</p>
         <p>Progress is saved on this device. Back it up now and then.</p>
       </div>
       <button class="btn" onclick="exportBackup()">Export backup</button>
@@ -143,79 +277,187 @@ const tabs = {
   },
 };
 
-// Word bank list, filtered by the search box and part-of-speech dropdown.
+// Shown when the practice queue is empty: a summary, plus choices to keep going.
+function sessionEnd() {
+  const unseen = words.filter(w => !state.cards[w.id]).length;
+  const upcoming = words.filter(w => state.cards[w.id]?.due > Date.now());
+  const nextDue = upcoming.length ? Math.min(...upcoming.map(w => state.cards[w.id].due)) - Date.now() : null;
+
+  const summary = session.total
+    ? `<h2>Session complete 🎉</h2><p>✅ ${session.right} right · ❌ ${session.wrong} missed</p>`
+    : `<h2>Nothing due right now</h2>`;
+  const wait = nextDue !== null ? `<p class="tr">Next review is due in ${formatWait(nextDue)}.</p>` : '';
+
+  // Offer 5 and up to 10 new words; the learner decides whether to continue.
+  const sizes = unseen > 5 ? [5, Math.min(10, unseen)] : unseen ? [unseen] : [];
+  const newButtons = sizes.map(n =>
+    `<button class="btn" onclick="startSession('new', ${n})">Learn ${n} new words</button>`).join('');
+  const ahead = upcoming.length
+    ? `<button class="btn grey" onclick="startSession('ahead')">Review ahead (weakest first)</button>` : '';
+
+  view.innerHTML = `
+    <div class="card">${summary}${wait}<p>${unseen} new words left to learn.</p></div>
+    ${newButtons}${ahead}
+    <button class="btn grey" onclick="showTab('grammar'); setMode('quiz')">Take the grammar quiz</button>`;
+}
+
+// Word bank list, filtered by search box, part of speech and mastery level.
 function renderWordList() {
   const query = document.querySelector('#search').value.toLowerCase();
   const pos = document.querySelector('#posFilter').value;
+  const level = document.querySelector('#levelFilter').value;
   const matches = words.filter(w =>
     (pos === 'all' || w.pos === pos) &&
+    (level === 'all' || levelOf(w.id) === level) &&
     `${w.en} ${w.urTr} ${w.paTr}`.toLowerCase().includes(query));
 
   document.querySelector('#wordList').innerHTML =
     `<p class="tr">${matches.length} words</p>` +
     matches.map(w => `
-      <div class="card w">
-        <div>
-          <b>${w.en}</b> ${posPill(w.pos)}
-          <div class="tr">${w.urTr} · <span class="pa">${w.paTr}</span></div>
-          ${w.note ? `<div class="note">${w.note}</div>` : ''}
+      <div class="card word">
+        <div class="w">
+          <div>
+            <b>${w.en}</b> ${posPill(w.pos)} ${levelPill(levelOf(w.id))}
+            <div class="tr">${w.urTr} · <span class="pa">${w.paTr}</span></div>
+            ${w.note ? `<div class="note">${w.note}</div>` : ''}
+          </div>
+          <div class="ur" dir="rtl">${w.ur}</div>
         </div>
-        <div class="ur" dir="rtl">${w.ur}</div>
+        ${exampleFor(w.id)}
       </div>`).join('');
 }
 
-// Grammar tab: list of sentences to open.
+// ---------- Grammar: sentence breakdowns ----------
+
 function sentenceList() {
   return `<p class="tr">Tap a sentence to see every word's job and the tense.</p>` +
     sentences.map(s => `
-      <div class="card w" onclick="openSentence('${s.id}')">
-        <div><b>${s.en}</b><div>${typePill(s.type)} <span class="pill tense">${s.tense}</span></div></div>
+      <div class="card" onclick="openSentence('${s.id}')">
+        <b>${s.en}</b>
+        <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span></div>
       </div>`).join('');
 }
 
-const typePill = type => `<span class="pill type-${type}">${type}</span>`;
+// A sentence as word chips. Urdu flows right to left, so the container is rtl.
+// With onPick the chips are tappable; with showPos each shows its part of speech.
+function chipsHtml(tokens, { showPos = true, selected = -1, onPick = false } = {}) {
+  return `<div class="chips" dir="rtl">` + tokens.map(([text, tr, pos], i) => {
+    const tag = onPick ? 'button' : 'div';
+    return `<${tag} class="chip pos-${pos} ${i === selected ? 'sel' : ''}"
+                ${onPick ? `onclick="pickToken(${i})"` : ''}>
+      <span class="ur">${text}</span><small>${tr}</small>
+      ${showPos ? `<small class="posname">${pos}</small>` : ''}
+    </${tag}>`;
+  }).join('') + `</div>`;
+}
 
-// Grammar tab: one sentence broken into colored word chips.
 function sentenceDetail(s) {
   const lang = s[grammar.lang];
-  const chips = lang.tokens.map(([text, tr], i) => `
-    <button class="chip pos-${lang.tokens[i][2]} ${i === grammar.token ? 'sel' : ''}"
-            onclick="pickToken(${i})">
-      <span class="ur">${text}</span><small>${tr}</small>
-      <small class="posname">${lang.tokens[i][2]}</small>
-    </button>`).join('');
-
   const picked = lang.tokens[grammar.token];
   const detail = picked
     ? `<div class="card"><b>${picked[1]}</b> = ${picked[3]} ${posPill(picked[2])}
          ${picked[4] ? `<p class="note">${picked[4]}</p>` : ''}</div>`
     : `<p class="tr">Tap a word to see what it does.</p>`;
-
-  const punjabiNote = grammar.lang === 'pa'
+  const draftNote = grammar.lang === 'pa'
     ? `<p class="note">Punjabi is a draft until family checks it.</p>` : '';
 
   return `
     <button class="btn grey" onclick="closeSentence()">← All sentences</button>
-    <div class="row">
-      <button class="btn ${grammar.lang === 'ur' ? '' : 'grey'}" onclick="setLang('ur')">Urdu</button>
-      <button class="btn ${grammar.lang === 'pa' ? '' : 'grey'}" onclick="setLang('pa')">Punjabi</button>
-    </div>
     <div class="card">
-      <div class="chips" dir="rtl">${chips}</div>
+      ${chipsHtml(lang.tokens, { selected: grammar.token, onPick: true })}
       <div class="tr">${lang.tr}</div>
       <h3>${s.en}</h3>
       <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span></div>
       <p class="note"><b>${s.type}:</b> ${s.typeWhy}</p>
       <p class="note"><b>${s.tense}:</b> ${s.tenseWhy}</p>
-      ${punjabiNote}
+      ${draftNote}
     </div>
     ${detail}`;
 }
 
-function openSentence(id) { grammar = { id, lang: grammar.lang, token: null }; showTab('grammar'); }
+function openSentence(id) { grammar.id = id; grammar.token = null; showTab('grammar'); }
 function closeSentence()  { grammar.id = null; showTab('grammar'); }
-function setLang(lang)    { grammar.lang = lang; grammar.token = null; showTab('grammar'); }
 function pickToken(i)     { grammar.token = i; showTab('grammar'); }
+function setLang(lang)    { grammar.lang = lang; grammar.token = null; grammar.q = null; showTab('grammar'); }
+function setMode(mode)    { grammar.mode = mode; grammar.q = null; showTab('grammar'); }
+
+// ---------- Grammar: quiz ----------
+
+// Make one random question about a random sentence: its type, its tense, or one word's part of speech.
+function nextQuestion() {
+  const s = pick(sentences);
+  const tokens = s[grammar.lang].tokens;
+  const kind = pick(['type', 'tense', 'pos']);
+  const q = { s, kind, answer: null, target: -1 };
+  const decoys = (all, right) => shuffle(all.filter(x => x !== right)).slice(0, 3);
+
+  if (kind === 'type') {
+    Object.assign(q, {
+      prompt: 'Is this a statement, a question or a command?',
+      options: ['statement', 'question', 'command'], correct: s.type, why: s.typeWhy });
+  } else if (kind === 'tense') {
+    const allTenses = [...new Set(sentences.map(x => x.tense))];
+    Object.assign(q, {
+      prompt: 'Which tense is this?',
+      options: shuffle([s.tense, ...decoys(allTenses, s.tense)]), correct: s.tense, why: s.tenseWhy });
+  } else {
+    q.target = Math.floor(Math.random() * tokens.length);
+    const [, tr, pos, gloss, note] = tokens[q.target];
+    Object.assign(q, {
+      prompt: `What kind of word is "${tr}" (highlighted)?`,
+      options: shuffle([pos, ...decoys(posList, pos)]), correct: pos,
+      why: `${tr} = ${gloss}.${note ? ' ' + note : ''}` });
+  }
+  grammar.q = q;
+}
+
+function quizView() {
+  if (!grammar.q) nextQuestion();
+  const q = grammar.q;
+  const done = q.answer !== null;
+  const lang = q.s[grammar.lang];
+  // Question marks would give the answer away, so hide them until it is answered.
+  const trLine = done ? lang.tr : lang.tr.replace(/[?؟]/g, '');
+
+  const options = q.options.map((opt, i) => {
+    let style = 'grey';
+    if (done && opt === q.correct) style = '';
+    else if (done && i === q.answer) style = 'red';
+    return `<button class="btn ${style}" ${done ? 'disabled' : ''} onclick="answerQuiz(${i})">${opt}</button>`;
+  }).join('');
+
+  const ok = done && q.options[q.answer] === q.correct;
+  const feedback = done
+    ? `<div class="card ${ok ? 'right' : 'wrong'}">
+         <h3>${ok ? 'Correct! +5 XP' : `Not quite: ${q.correct}`}</h3>
+         <p>${q.why}</p><p class="tr">${q.s.en}</p>
+       </div>
+       <button class="btn" onclick="nextQuiz()">Next</button>`
+    : '';
+
+  return `
+    <p class="tr">Quiz score: ${state.quiz.right} right · ${state.quiz.wrong} wrong</p>
+    <div class="card">
+      ${chipsHtml(lang.tokens, { showPos: done, selected: q.target })}
+      <div class="tr">${trLine}</div>
+      <h3>${q.prompt}</h3>
+    </div>
+    ${options}${feedback}`;
+}
+
+function answerQuiz(i) {
+  const q = grammar.q;
+  if (q.answer !== null) return;
+  q.answer = i;
+  if (q.options[i] === q.correct) { state.quiz.right++; state.xp += 5; }
+  else state.quiz.wrong++;
+  save();
+  showTab('grammar');
+}
+
+function nextQuiz() { grammar.q = null; showTab('grammar'); }
+
+// ---------- App shell ----------
 
 function showTab(name) {
   document.querySelectorAll('nav button').forEach(b =>
@@ -232,18 +474,32 @@ function exportBackup() {
   link.click();
 }
 
-// Restore progress from a backup file. Only known fields are kept, and the
-// numbers are coerced, so a bad file can't inject HTML into the page.
+// Restore progress from a backup file. Only known words and fields are kept,
+// and every value is coerced to a number or boolean, so a bad file can't
+// inject HTML or break the page.
 async function importBackup(file) {
   try {
     const data = JSON.parse(await file.text());
     if (!data.cards) throw new Error('missing cards');
-    state = {
-      cards: data.cards,
+    const cards = {};
+    for (const w of words) {
+      const c = data.cards[w.id];
+      if (!c) continue;
+      cards[w.id] = {
+        box: Math.min(MAX_BOX, Math.max(0, Math.trunc(+c.box) || 0)),
+        due: +c.due || 0,
+        right: +c.right || 0,
+        wrong: +c.wrong || 0,
+        miss: !!c.miss,
+      };
+    }
+    state = migrate({
+      cards,
       xp: +data.xp || 0,
       streak: +data.streak || 0,
       last: +data.last || 0,
-    };
+      quiz: { right: +data.quiz?.right || 0, wrong: +data.quiz?.wrong || 0 },
+    });
     save();
     showTab('profile');
   } catch {
@@ -253,12 +509,17 @@ async function importBackup(file) {
 
 // Startup
 document.querySelectorAll('nav button').forEach(b =>
-  b.onclick = () => showTab(b.dataset.t));
+  b.onclick = () => { if (b.dataset.t === 'practice') session = null; showTab(b.dataset.t); });
 
 Promise.all([
   fetch('data/words.json').then(r => r.json()),
   fetch('data/sentences.json').then(r => r.json()),
-]).then(([w, s]) => { words = w; sentences = s; showTab('learn'); });
+  fetch('data/examples.json').then(r => r.json()),
+]).then(([w, s, e]) => {
+  words = w; sentences = s; examples = e;
+  posList = [...new Set(words.map(x => x.pos))];
+  showTab('learn');
+});
 
 navigator.storage?.persist?.(); // ask the browser not to evict saved progress
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

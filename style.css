@@ -139,3 +139,25 @@ input, select {
 .chip.sel .posname { color: #fff; }
 .chip.sel.pos-question { color: #3c3c3c; }
 .chip.sel.pos-question .posname { color: #3c3c3c; }
+
+/* Mastery levels */
+.lvl-new         { --c: #afafaf; }
+.lvl-needs-work  { --c: #ff4b4b; }
+.lvl-basic       { --c: #ff9600; }
+.lvl-proficient  { --c: #1cb0f6; }
+.lvl-mastered    { --c: #ffc800; color: #3c3c3c; }
+.levels { display: flex; justify-content: space-around; text-align: center; margin: 12px 0; }
+.levels b { display: block; font-size: 22px; }
+
+/* Example sentence box */
+.example { margin-top: 12px; padding: 10px; border-radius: 12px; background: #f1f9ff; text-align: center; }
+.ur.small { font-size: 26px; }
+
+/* Quiz feedback */
+.card.right { border-color: #58cc02; }
+.card.wrong { border-color: #ff4b4b; }
+.btn.small { padding: 8px; font-size: 14px; }
+.btn:disabled { opacity: 0.9; }
+.card[onclick] .pill { margin-top: 4px; }
+.word .w { width: 100%; }
+.chip { font: inherit; color: inherit; }
