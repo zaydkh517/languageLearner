@@ -16,16 +16,20 @@ const EXAMPLE_LEVELS = ['proficient', 'mastered']; // example sentences unlock h
 const RETRY_AFTER = 3;  // a missed card comes back after this many other cards
 const MAX_REVIEWS = 20; // due reviews per session
 const AHEAD_SIZE = 10;  // cards per "review ahead" session
+const PAGE_SIZE = 50;   // word bank rows shown at a time
+const MAX_EXAMPLES = 3; // example sentences shown per word
 
 const view = document.querySelector('#view');
 
-let words = [];     // data/words.json
+let words = [];     // data/words.json (bank order = frequency order)
 let sentences = []; // data/sentences.json
-let examples = {};  // data/examples.json, keyed by word id
+let examples = {};  // data/examples.json: word id -> list of example sentences
+let verified = new Set(); // data/verified.json: items the family approved
 let posList = [];   // every part of speech in use (for quiz answer choices)
 
 let session = null; // { queue, total, right, wrong } for the current practice run
 let revealed = false;
+let wordLimit = PAGE_SIZE;
 let grammar = { mode: 'learn', lang: 'ur', id: null, token: null, q: null };
 
 // ---------- Saved progress ----------
@@ -51,6 +55,7 @@ function migrate(s) {
     c.miss ??= false;
   }
   s.quiz ??= { right: 0, wrong: 0 };
+  s.verifiedOnly ??= false;
   return s;
 }
 
@@ -60,6 +65,18 @@ function today() {
   const now = new Date();
   return Math.floor((now.getTime() - now.getTimezoneOffset() * MIN) / DAY);
 }
+
+// ---------- Verification ----------
+
+// Items are keyed w:<word id>, e:<word id>:<n> (n-th example) and s:<sentence id>.
+// The "Verified only" setting hides everything the family has not approved yet.
+const isVerified = key => verified.has(key);
+const visible = key => !state.verifiedOnly || isVerified(key);
+const pool = () => words.filter(w => visible('w:' + w.id));
+const sentencePool = () => sentences.filter(s => visible('s:' + s.id));
+const verifyPill = key => isVerified(key)
+  ? '<span class="pill ok">✓ verified</span>'
+  : '<span class="pill unverified">unverified</span>';
 
 // ---------- Mastery ----------
 
@@ -73,7 +90,7 @@ const exampleUnlocked = id => EXAMPLE_LEVELS.includes(levelOf(id));
 
 function levelCounts() {
   const counts = Object.fromEntries(LEVEL_ORDER.map(l => [l, 0]));
-  words.forEach(w => counts[levelOf(w.id)]++);
+  pool().forEach(w => counts[levelOf(w.id)]++);
   return counts;
 }
 
@@ -86,15 +103,15 @@ function buildSession(kind, n = 0) {
   let list = [];
 
   if (kind === 'due') {          // reviews whose time has come, oldest first
-    list = words.filter(w => card(w)?.due <= now)
-                .sort((a, b) => card(a).due - card(b).due)
-                .slice(0, MAX_REVIEWS);
+    list = pool().filter(w => card(w)?.due <= now)
+                 .sort((a, b) => card(a).due - card(b).due)
+                 .slice(0, MAX_REVIEWS);
   } else if (kind === 'new') {   // words never seen, in bank order
-    list = words.filter(w => !card(w)).slice(0, n);
+    list = pool().filter(w => !card(w)).slice(0, n);
   } else if (kind === 'ahead') { // not due yet: weakest first
-    list = words.filter(w => card(w)?.due > now)
-                .sort((a, b) => card(a).box - card(b).box || card(a).due - card(b).due)
-                .slice(0, AHEAD_SIZE);
+    list = pool().filter(w => card(w)?.due > now)
+                 .sort((a, b) => card(a).box - card(b).box || card(a).due - card(b).due)
+                 .slice(0, AHEAD_SIZE);
   }
   return { queue: list, total: list.length, right: 0, wrong: 0 };
 }
@@ -160,19 +177,25 @@ const typePill = type => `<span class="pill type-${type}">${type}</span>`;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 
+// Up to MAX_EXAMPLES example sentences for a word (only verified ones in verified-only mode).
 function exampleBlock(id) {
-  const e = examples[id];
-  if (!e) return '';
-  return `
+  const shown = (examples[id] || [])
+    .map((e, n) => ({ e, key: `e:${id}:${n}` }))
+    .filter(x => visible(x.key))
+    .slice(0, MAX_EXAMPLES);
+  if (!shown.length) return '<p class="note">No verified example yet.</p>';
+
+  return shown.map(({ e, key }) => `
     <div class="example">
       <div class="ur small" dir="rtl">${e.ur}</div>
       <div class="tr">${e.urTr}</div>
       <div class="pa"><span dir="rtl">${e.pa}</span> · ${e.paTr}</div>
       <div>${e.en}</div>
-    </div>`;
+      ${verifyPill(key)}
+    </div>`).join('');
 }
 
-const lockedHint = '<p class="note">🔒 Example sentence unlocks at Proficient.</p>';
+const lockedHint = '<p class="note">🔒 Example sentences unlock at Proficient.</p>';
 const exampleFor = id => exampleUnlocked(id) ? exampleBlock(id) : lockedHint;
 
 // ---------- Tabs ----------
@@ -180,14 +203,15 @@ const exampleFor = id => exampleUnlocked(id) ? exampleBlock(id) : lockedHint;
 const tabs = {
   learn() {
     const counts = levelCounts();
-    const dueNow = words.filter(w => state.cards[w.id]?.due <= Date.now()).length;
+    const dueNow = pool().filter(w => state.cards[w.id]?.due <= Date.now()).length;
     view.innerHTML = `
       <div class="card">
         <h2>Your words</h2>
         <div class="levels">
           ${LEVEL_ORDER.map(l => `<div><b>${counts[l]}</b>${levelPill(l)}</div>`).join('')}
         </div>
-        <p class="tr">${words.length} words · ${dueNow} due for review now</p>
+        <p class="tr">${pool().length} words · ${dueNow} due for review now</p>
+        ${state.verifiedOnly ? '<p class="note">Showing verified content only.</p>' : ''}
       </div>
       <button class="btn" onclick="session = null; showTab('practice')">Practice</button>
       <button class="btn grey" onclick="showTab('grammar')">Grammar</button>`;
@@ -201,7 +225,7 @@ const tabs = {
     const answer = revealed
       ? `<hr>
          <h3>${word.en}</h3>
-         ${posPill(word.pos)} ${levelPill(levelOf(word.id))}
+         ${posPill(word.pos)} ${levelPill(levelOf(word.id))} ${verifyPill('w:' + word.id)}
          ${word.note ? `<p class="note">${word.note}</p>` : ''}
          <div class="pa">Punjabi: <span dir="rtl">${word.pa}</span> (${word.paTr})</div>
          ${exampleFor(word.id)}`
@@ -225,13 +249,14 @@ const tabs = {
 
   words() {
     const options = list => list.map(x => `<option value="${x}">${x}</option>`).join('');
+    const filter = 'wordLimit = PAGE_SIZE; renderWordList()';
     view.innerHTML = `
-      <input id="search" placeholder="Search..." oninput="renderWordList()">
+      <input id="search" placeholder="Search..." oninput="${filter}">
       <div class="row">
-        <select id="posFilter" onchange="renderWordList()">
+        <select id="posFilter" onchange="${filter}">
           <option value="all">All types</option>${options(posList)}
         </select>
-        <select id="levelFilter" onchange="renderWordList()">
+        <select id="levelFilter" onchange="${filter}">
           <option value="all">All levels</option>${options(LEVEL_ORDER)}
         </select>
       </div>
@@ -267,8 +292,20 @@ const tabs = {
           ${LEVEL_ORDER.map(l => `<div><b>${counts[l]}</b>${levelPill(l)}</div>`).join('')}
         </div>
         <p class="tr">Grammar quiz: ${state.quiz.right} of ${quizTotal} right</p>
-        <p>Progress is saved on this device. Back it up now and then.</p>
       </div>
+      <div class="card">
+        <b>Verified only</b>
+        <p class="note">Hide everything your family hasn't approved yet.
+          ${verified.size} of ${words.length + sentences.length + Object.values(examples).flat().length} items are approved.</p>
+        <button class="btn ${state.verifiedOnly ? '' : 'grey'}" onclick="toggleVerifiedOnly()">
+          ${state.verifiedOnly ? 'On: showing verified only' : 'Off: showing everything'}</button>
+      </div>
+      <div class="card">
+        <b>Family review</b>
+        <p class="note">Send this link to family so they can check the Punjabi and Urdu.</p>
+        <a href="review.html">${location.origin}/review.html</a>
+      </div>
+      <p class="note">Progress is saved on this device. Back it up now and then.</p>
       <button class="btn" onclick="exportBackup()">Export backup</button>
       <label class="btn grey" style="text-align:center">
         Import backup
@@ -277,10 +314,18 @@ const tabs = {
   },
 };
 
+function toggleVerifiedOnly() {
+  state.verifiedOnly = !state.verifiedOnly;
+  session = null;
+  grammar.q = null;
+  save();
+  showTab('profile');
+}
+
 // Shown when the practice queue is empty: a summary, plus choices to keep going.
 function sessionEnd() {
-  const unseen = words.filter(w => !state.cards[w.id]).length;
-  const upcoming = words.filter(w => state.cards[w.id]?.due > Date.now());
+  const unseen = pool().filter(w => !state.cards[w.id]).length;
+  const upcoming = pool().filter(w => state.cards[w.id]?.due > Date.now());
   const nextDue = upcoming.length ? Math.min(...upcoming.map(w => state.cards[w.id].due)) - Date.now() : null;
 
   const summary = session.total
@@ -302,39 +347,46 @@ function sessionEnd() {
 }
 
 // Word bank list, filtered by search box, part of speech and mastery level.
+// Only the first wordLimit matches are drawn, so a 10,000-word bank stays fast.
 function renderWordList() {
   const query = document.querySelector('#search').value.toLowerCase();
   const pos = document.querySelector('#posFilter').value;
   const level = document.querySelector('#levelFilter').value;
-  const matches = words.filter(w =>
+  const matches = pool().filter(w =>
     (pos === 'all' || w.pos === pos) &&
     (level === 'all' || levelOf(w.id) === level) &&
     `${w.en} ${w.urTr} ${w.paTr}`.toLowerCase().includes(query));
 
+  const more = matches.length > wordLimit
+    ? `<button class="btn grey" onclick="wordLimit += PAGE_SIZE; renderWordList()">
+         Show more (${matches.length - wordLimit} left)</button>` : '';
+
   document.querySelector('#wordList').innerHTML =
     `<p class="tr">${matches.length} words</p>` +
-    matches.map(w => `
+    matches.slice(0, wordLimit).map(w => `
       <div class="card word">
         <div class="w">
           <div>
-            <b>${w.en}</b> ${posPill(w.pos)} ${levelPill(levelOf(w.id))}
+            <b>${w.en}</b> ${posPill(w.pos)} ${levelPill(levelOf(w.id))} ${verifyPill('w:' + w.id)}
             <div class="tr">${w.urTr} · <span class="pa">${w.paTr}</span></div>
             ${w.note ? `<div class="note">${w.note}</div>` : ''}
           </div>
           <div class="ur" dir="rtl">${w.ur}</div>
         </div>
         ${exampleFor(w.id)}
-      </div>`).join('');
+      </div>`).join('') + more;
 }
 
 // ---------- Grammar: sentence breakdowns ----------
 
 function sentenceList() {
+  const list = sentencePool();
+  if (!list.length) return '<p class="note">No verified sentences yet.</p>';
   return `<p class="tr">Tap a sentence to see every word's job and the tense.</p>` +
-    sentences.map(s => `
+    list.map(s => `
       <div class="card" onclick="openSentence('${s.id}')">
         <b>${s.en}</b>
-        <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span></div>
+        <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span> ${verifyPill('s:' + s.id)}</div>
       </div>`).join('');
 }
 
@@ -358,7 +410,7 @@ function sentenceDetail(s) {
     ? `<div class="card"><b>${picked[1]}</b> = ${picked[3]} ${posPill(picked[2])}
          ${picked[4] ? `<p class="note">${picked[4]}</p>` : ''}</div>`
     : `<p class="tr">Tap a word to see what it does.</p>`;
-  const draftNote = grammar.lang === 'pa'
+  const draftNote = grammar.lang === 'pa' && !isVerified('s:' + s.id)
     ? `<p class="note">Punjabi is a draft until family checks it.</p>` : '';
 
   return `
@@ -367,7 +419,7 @@ function sentenceDetail(s) {
       ${chipsHtml(lang.tokens, { selected: grammar.token, onPick: true })}
       <div class="tr">${lang.tr}</div>
       <h3>${s.en}</h3>
-      <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span></div>
+      <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span> ${verifyPill('s:' + s.id)}</div>
       <p class="note"><b>${s.type}:</b> ${s.typeWhy}</p>
       <p class="note"><b>${s.tense}:</b> ${s.tenseWhy}</p>
       ${draftNote}
@@ -385,7 +437,7 @@ function setMode(mode)    { grammar.mode = mode; grammar.q = null; showTab('gram
 
 // Make one random question about a random sentence: its type, its tense, or one word's part of speech.
 function nextQuestion() {
-  const s = pick(sentences);
+  const s = pick(sentencePool());
   const tokens = s[grammar.lang].tokens;
   const kind = pick(['type', 'tense', 'pos']);
   const q = { s, kind, answer: null, target: -1 };
@@ -412,6 +464,7 @@ function nextQuestion() {
 }
 
 function quizView() {
+  if (!sentencePool().length) return '<p class="note">No verified sentences yet.</p>';
   if (!grammar.q) nextQuestion();
   const q = grammar.q;
   const done = q.answer !== null;
@@ -499,6 +552,7 @@ async function importBackup(file) {
       streak: +data.streak || 0,
       last: +data.last || 0,
       quiz: { right: +data.quiz?.right || 0, wrong: +data.quiz?.wrong || 0 },
+      verifiedOnly: !!data.verifiedOnly,
     });
     save();
     showTab('profile');
@@ -511,12 +565,10 @@ async function importBackup(file) {
 document.querySelectorAll('nav button').forEach(b =>
   b.onclick = () => { if (b.dataset.t === 'practice') session = null; showTab(b.dataset.t); });
 
-Promise.all([
-  fetch('data/words.json').then(r => r.json()),
-  fetch('data/sentences.json').then(r => r.json()),
-  fetch('data/examples.json').then(r => r.json()),
-]).then(([w, s, e]) => {
-  words = w; sentences = s; examples = e;
+Promise.all(['words', 'sentences', 'examples', 'verified'].map(name =>
+  fetch(`data/${name}.json`).then(r => r.json())
+)).then(([w, s, e, v]) => {
+  words = w; sentences = s; examples = e; verified = new Set(v.approved);
   posList = [...new Set(words.map(x => x.pos))];
   showTab('learn');
 });

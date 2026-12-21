@@ -161,3 +161,20 @@ input, select {
 .card[onclick] .pill { margin-top: 4px; }
 .word .w { width: 100%; }
 .chip { font: inherit; color: inherit; }
+
+/* Verification labels */
+.pill.ok { --c: #58cc02; }
+.pill.unverified { --c: #bbb; }
+.example .pill { margin-top: 6px; }
+
+/* Family review page */
+.review main { padding-bottom: 40px; }
+.review header { background: #1cb0f6; }
+.review .card { text-align: left; }
+.rv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+.rv-pair .ur { display: block; text-align: center; }
+small { color: #888; }
+textarea { width: 100%; margin-bottom: 8px; padding: 10px; border: 2px solid #e5e5e5; border-radius: 12px; font: inherit; }
+details { margin-top: 8px; }
+.pill { white-space: nowrap; }
+.levels .pill { font-size: 11px; padding: 2px 6px; }
