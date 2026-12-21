@@ -331,3 +331,6 @@ details summary { cursor: pointer; color: var(--muted); }
 [hidden] { display: none !important; }
 
 @media (prefers-color-scheme: dark) { .btn.grey { --edge: #2a373f; } }
+
+/* Netlify's free plan injects a badge iframe into the page; hide it. */
+#nl-badge-frame { display: none !important; }
