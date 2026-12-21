@@ -4,7 +4,7 @@
   python3 tools/apply_review.py results.json     add approvals, list the fixes to make
   python3 tools/apply_review.py --revoke KEY...  un-approve items after editing them
 
-Item keys: w:<word id>, e:<word id>:<n>, s:<sentence id>.
+Item keys: w:<word id>, e:<word id>:<n>, s:<sentence id>, v:<verb>|<pattern>|<subject>.
 """
 import json, sys
 

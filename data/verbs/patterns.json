@@ -1,0 +1,22 @@
+[
+{"id": "present_continuous", "name": "Present continuous", "tense": "present", "aspect": "progressive", "mood": "indicative", "level": "beginner",
+ "short": "stem + raha/rahi/rahe + hoon/hai/hain/ho: happening right now (-ing).", "near": ["present_habitual", "past_continuous"]},
+{"id": "simple_past", "name": "Simple past", "tense": "past", "aspect": "perfective", "mood": "indicative", "level": "beginner",
+ "short": "verb ending -a/-i/-e, no helper word: it happened and is over. With a doer + object (ne) the verb agrees with the object.", "near": ["present_perfect", "past_perfect"]},
+{"id": "future", "name": "Future", "tense": "future", "aspect": "simple", "mood": "indicative", "level": "beginner",
+ "short": "verb + ga/gi/ge: will happen.", "near": ["present_habitual", "imperative"]},
+{"id": "imperative", "name": "Command (imperative)", "tense": null, "aspect": null, "mood": "imperative", "level": "beginner",
+ "short": "a bare verb form: jao (tum, casual), jaiye (aap, polite). A mood, not a tense.", "near": ["negative_imperative", "future"]},
+{"id": "present_habitual", "name": "Present habitual", "tense": "present", "aspect": "habitual", "mood": "indicative", "level": "beginner",
+ "short": "stem + ta/ti/te + hoon/hai/hain/ho: what usually or always happens.", "near": ["present_continuous", "future"]},
+{"id": "negative_imperative", "name": "Negative command", "tense": null, "aspect": null, "mood": "prohibitive", "level": "intermediate",
+ "short": "mat (tum) or na (aap) before the command form: don't do it.", "near": ["imperative"]},
+{"id": "present_perfect", "name": "Completed action (present perfect)", "tense": "present", "aspect": "perfect", "mood": "indicative", "level": "intermediate",
+ "short": "finished verb + hoon/hai/hain/ho: done, and it matters now (has/have done).", "near": ["simple_past", "past_perfect"]},
+{"id": "past_continuous", "name": "Past continuous", "tense": "past", "aspect": "progressive", "mood": "indicative", "level": "advanced",
+ "short": "stem + raha/rahi/rahe + tha/thi/the: was happening at that time.", "near": ["present_continuous", "past_habitual"]},
+{"id": "past_habitual", "name": "Past habitual", "tense": "past", "aspect": "habitual", "mood": "indicative", "level": "advanced",
+ "short": "stem + ta/ti/te + tha/thi/the: used to happen.", "near": ["past_continuous", "present_habitual"]},
+{"id": "past_perfect", "name": "Past perfect (had done)", "tense": "past", "aspect": "perfect", "mood": "indicative", "level": "advanced",
+ "short": "finished verb + tha/thi/the: it had already happened before another time.", "near": ["simple_past", "present_perfect"]}
+]

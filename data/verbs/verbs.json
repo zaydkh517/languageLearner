@@ -1,0 +1,12 @@
+[
+{"id": "jaana", "ur": "جانا", "tr": "jaana", "en": "to go", "eng": {"base": "go", "third": "goes", "ing": "going", "past": "went", "pp": "gone"}, "object": null},
+{"id": "aana", "ur": "آنا", "tr": "aana", "en": "to come", "eng": {"base": "come", "third": "comes", "ing": "coming", "past": "came", "pp": "come"}, "object": null},
+{"id": "khaana", "ur": "کھانا", "tr": "khaana", "en": "to eat", "eng": {"base": "eat", "third": "eats", "ing": "eating", "past": "ate", "pp": "eaten"}, "object": {"ur": "روٹی", "tr": "roti", "en": "roti", "gender": "f", "number": "sg"}},
+{"id": "karna", "ur": "کرنا", "tr": "karna", "en": "to do", "eng": {"base": "do", "third": "does", "ing": "doing", "past": "did", "pp": "done"}, "object": {"ur": "کام", "tr": "kaam", "en": "the work", "gender": "m", "number": "sg"}},
+{"id": "peena", "ur": "پینا", "tr": "peena", "en": "to drink", "eng": {"base": "drink", "third": "drinks", "ing": "drinking", "past": "drank", "pp": "drunk"}, "object": {"ur": "پانی", "tr": "paani", "en": "water", "gender": "m", "number": "sg"}},
+{"id": "lena", "ur": "لینا", "tr": "leena", "en": "to take", "eng": {"base": "take", "third": "takes", "ing": "taking", "past": "took", "pp": "taken"}, "object": {"ur": "کتاب", "tr": "kitaab", "en": "a book", "gender": "f", "number": "sg"}},
+{"id": "dena", "ur": "دینا", "tr": "deena", "en": "to give", "eng": {"base": "give", "third": "gives", "ing": "giving", "past": "gave", "pp": "given"}, "object": {"ur": "پیسے", "tr": "paise", "en": "the money", "gender": "m", "number": "pl"}},
+{"id": "dekhna", "ur": "دیکھنا", "tr": "dekhna", "en": "to watch / see", "eng": {"base": "watch", "third": "watches", "ing": "watching", "past": "watched", "pp": "watched"}, "object": {"ur": "فلم", "tr": "film", "en": "a film", "gender": "f", "number": "sg"}},
+{"id": "bolna", "ur": "بولنا", "tr": "bolna", "en": "to speak / tell", "eng": {"base": "tell", "third": "tells", "ing": "telling", "past": "told", "pp": "told"}, "object": {"ur": "سچ", "tr": "sach", "en": "the truth", "gender": "m", "number": "sg"}},
+{"id": "baithna", "ur": "بیٹھنا", "tr": "baithna", "en": "to sit", "eng": {"base": "sit", "third": "sits", "ing": "sitting", "past": "sat", "pp": "sat"}, "object": null}
+]

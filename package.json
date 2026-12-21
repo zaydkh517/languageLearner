@@ -1,0 +1,14 @@
+{
+  "name": "learnurdu",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/verbs/index.ts --bundle --format=iife --global-name=Verbs --target=es2020 --outfile=verbs.js",
+    "typecheck": "tsc",
+    "test:verbs": "node --test tests/verbs.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.6.0"
+  }
+}

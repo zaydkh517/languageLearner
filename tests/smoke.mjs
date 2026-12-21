@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const readVerbs = f => JSON.parse(readFileSync(new URL(`../data/verbs/${f}.json`, import.meta.url)));
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
 const words = read('words'), examples = read('examples'), sentences = read('sentences');
 const freePort = () => new Promise(r => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
@@ -40,7 +41,7 @@ try {
   await run("showTab('words')");
   const shown = Math.min(50, words.length);
   check('word bank pages 50 at a time', await run("document.querySelectorAll('.card.word').length") === shown);
-  check('"Show more" count is right', (await run("document.querySelector('#view').innerText")).includes(`Show more (${words.length - shown} left)`));
+  check('"Show more" count is right', (await run("document.querySelector('#view').innerText")).toLowerCase().includes(`show more (${words.length - shown} left)`));
   await run("document.querySelector('#search').value='where'; wordLimit = PAGE_SIZE; renderWordList()");
   check('search finds a word', await run("document.querySelectorAll('.card.word').length") >= 1);
 
@@ -56,6 +57,20 @@ try {
   for (let i = 0; i < 60; i++) { quizOk = quizOk && await run('grammar.q.options.length >= 2'); await run('answerQuiz(0)'); await run('nextQuiz()'); }
   check('grammar quiz runs 60 questions', quizOk);
 
+  // Verbs mode: every mode renders, answers are recorded, and a bad answer is remembered.
+  await run("setMode('verbs')"); await wait(800);
+  check('verbs mode shows answer buttons', await run("document.querySelectorAll('#view button[onclick^=\"Verbs.answer\"]').length") >= 3);
+  let verbsOk = true;
+  for (const m of ['scenario', 'identify', 'target']) {
+    await run(`Verbs.setMode('${m}')`);
+    for (let i = 0; i < 20; i++) {
+      verbsOk = verbsOk && await run("document.querySelectorAll('#view button[onclick^=\"Verbs.answer\"]').length >= 3");
+      await run('Verbs.answer(0)'); await run('Verbs.next()');
+    }
+  }
+  check('verbs mode runs 60 questions in all three modes', verbsOk);
+  check('verbs progress is saved', await run("Object.keys(state.verbs.patterns).length > 0 && state.verbs.modes.target.right + state.verbs.modes.target.wrong === 20"));
+
   await run("showTab('practice')");
   check('practice tab renders', (await run("document.querySelector('#view').innerText")).length > 20);
   await run("showTab('learn')");
@@ -68,12 +83,12 @@ try {
   await run('toggleVerifiedOnly()');
 
   await load('review.html');
-  const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length;
-  check('review page queues every word, example and sentence', await run('items.length') === need, `${await run('items.length')} vs ${need}`);
+  const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length + readVerbs('forms').length;
+  check('review page queues every word, example, sentence and verb form', await run('items.length') === need, `${await run('items.length')} vs ${need}`);
 
   check('no send-so-far button before any answer', !(await run("document.body.innerText")).includes('done so far'));
   await run('approve()');
-  check('send-so-far button appears after one answer', (await run("document.body.innerText")).includes("done so far (1)"));
+  check('send-so-far button appears after one answer', (await run("document.body.innerText")).toLowerCase().includes("done so far (1)"));
   await run('sendSoFar()');
   check('send-so-far fills the results box', JSON.parse(await run("document.querySelector('#out').value")).approved.length === 1);
 

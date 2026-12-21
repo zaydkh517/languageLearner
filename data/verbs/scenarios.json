@@ -1,0 +1,23 @@
+{
+"subjects": {
+  "main_m": {"en": "I (a man)",   "lower": "I (a man)",   "be": "am",  "was": "was",  "have": "have", "third": false},
+  "main_f": {"en": "I (a woman)", "lower": "I (a woman)", "be": "am",  "was": "was",  "have": "have", "third": false},
+  "wo_m":   {"en": "He",  "lower": "he",  "be": "is",  "was": "was",  "have": "has",  "third": true},
+  "wo_f":   {"en": "She", "lower": "she", "be": "is",  "was": "was",  "have": "has",  "third": true},
+  "hum":    {"en": "We",  "lower": "we",  "be": "are", "was": "were", "have": "have", "third": false},
+  "tum":    {"en": "You (to a friend)",       "lower": "you (to a friend)",       "be": "are", "was": "were", "have": "have", "third": false, "addr": "a friend"},
+  "aap":    {"en": "You (to an elder)",       "lower": "you (to an elder)",       "be": "are", "was": "were", "have": "have", "third": false, "addr": "an elder, politely"}
+},
+"templates": {
+  "present_continuous":  ["Right now, {s} {be} {ing}{O}.", "{S} {be} {ing}{O} at this very moment."],
+  "simple_past":         ["Yesterday, {s} {past}{O}.", "{S} {past}{O} last night."],
+  "future":              ["Tomorrow, {s} will {base}{O}.", "{S} will {base}{O} later tonight."],
+  "imperative":          ["Tell {addr} to {base}{O}.", "Give {addr} the order: {base}{O}!"],
+  "negative_imperative": ["Tell {addr} not to {base}{O}.", "Warn {addr}: don't {base}{O}!"],
+  "present_habitual":    ["Every day, {s} {hab}{O}.", "{S} usually {hab}{O}."],
+  "present_perfect":     ["{S} {have} just {pp}{O}.", "{S} {have} already {pp}{O}."],
+  "past_continuous":     ["At that time, {s} {was} {ing}{O}.", "{S} {was} {ing}{O} when I called."],
+  "past_habitual":       ["{S} used to {base}{O} every day.", "When younger, {s} used to {base}{O}."],
+  "past_perfect":        ["By the time we met, {s} had already {pp}{O}.", "{S} had {pp}{O} before I arrived."]
+}
+}

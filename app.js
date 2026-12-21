@@ -18,8 +18,10 @@ const MAX_REVIEWS = 20; // due reviews per session
 const AHEAD_SIZE = 10;  // cards per "review ahead" session
 const PAGE_SIZE = 50;   // word bank rows shown at a time
 const MAX_EXAMPLES = 3; // example sentences shown per word
+const DAILY_GOAL = 10;  // cards answered per day to fill the goal ring
 
 const view = document.querySelector('#view');
+const icon = (name, cls = '') => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
 
 let words = [];     // data/words.json (bank order = frequency order)
 let sentences = []; // data/sentences.json
@@ -56,6 +58,9 @@ function migrate(s) {
   }
   s.quiz ??= { right: 0, wrong: 0 };
   s.verifiedOnly ??= false;
+  s.goalDay ??= 0;   // which day goalCount belongs to
+  s.goalCount ??= 0; // cards answered today
+  s.verbs = Verbs.sanitize(s.verbs); // Verb challenge progress (verbs.js, built from src/verbs)
   return s;
 }
 
@@ -127,6 +132,7 @@ function grade(correct) {
   const word = session.queue.shift();
   const card = state.cards[word.id] || { box: 0, due: 0, right: 0, wrong: 0, miss: false };
   const wasDue = card.due <= Date.now(); // practicing early must not inflate mastery
+  let gained = 0;
 
   if (correct) {
     card.right++;
@@ -135,10 +141,11 @@ function grade(correct) {
     if (wasDue) {
       card.box = Math.min(card.box + 1, MAX_BOX);
       card.due = Date.now() + GAPS[card.box];
-      state.xp += 10;
+      gained = 10;
     } else {
-      state.xp += 2;
+      gained = 2;
     }
+    state.xp += gained;
   } else {
     card.wrong++;
     card.miss = true;
@@ -156,9 +163,46 @@ function grade(correct) {
     state.last = today();
   }
 
+  // Daily goal ring: counts every answer, resets each local day.
+  if (state.goalDay !== today()) { state.goalDay = today(); state.goalCount = 0; }
+  state.goalCount++;
+
   save();
   revealed = false;
   showTab('practice');
+  if (correct) floatText(`+${gained} XP`); else buzz(40);
+  if (state.goalCount === DAILY_GOAL) confetti(); // goal just reached
+}
+
+// ---------- Feedback effects ----------
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buzz = ms => navigator.vibrate?.(ms); // haptics where supported (not iOS Safari)
+
+// A short-lived element appended to <body>; removed when its animation ends.
+function spawn(className, text = '', style = {}) {
+  if (reducedMotion) return;
+  const el = document.createElement('div');
+  el.className = className;
+  el.textContent = text;
+  Object.assign(el.style, style);
+  el.onanimationend = () => el.remove();
+  document.body.append(el);
+}
+
+function floatText(text) { spawn('float-xp', text); buzz(15); }
+
+function confetti() {
+  const colors = ['#58cc02', '#1cb0f6', '#ffc800', '#ff4b4b', '#ce82ff'];
+  for (let i = 0; i < 40; i++) {
+    spawn('confetti', '', {
+      left: Math.random() * 100 + 'vw',
+      background: pick(colors),
+      '--dx': (Math.random() * 160 - 80) + 'px',
+      '--t': (1.6 + Math.random() * 1.4) + 's',
+    });
+  }
+  buzz([20, 40, 20]);
 }
 
 // "8 min", "3 hours", "2 days"
@@ -195,7 +239,7 @@ function exampleBlock(id) {
     </div>`).join('');
 }
 
-const lockedHint = '<p class="note">🔒 Example sentences unlock at Proficient.</p>';
+const lockedHint = '<p class="note">Example sentences unlock at Proficient.</p>';
 const exampleFor = id => exampleUnlocked(id) ? exampleBlock(id) : lockedHint;
 
 // ---------- Tabs ----------
@@ -204,16 +248,29 @@ const tabs = {
   learn() {
     const counts = levelCounts();
     const dueNow = pool().filter(w => state.cards[w.id]?.due <= Date.now()).length;
+    const goalDone = state.goalDay === today() ? state.goalCount : 0;
     view.innerHTML = `
+      <div class="card hero">
+        <div class="ring ${goalDone >= DAILY_GOAL ? 'done' : ''}" style="--p:${Math.min(100, goalDone / DAILY_GOAL * 100)}">
+          <b>${Math.min(goalDone, DAILY_GOAL)}/${DAILY_GOAL}</b>
+        </div>
+        <div>
+          <h2>${goalDone >= DAILY_GOAL ? 'Goal complete' : 'Daily goal'}</h2>
+          <div class="tr">${state.streak ? `${icon('flame', 'flame')} ${state.streak}-day streak` : 'Answer a card to start a streak'}</div>
+          <div class="tr">${dueNow} due now</div>
+        </div>
+      </div>
       <div class="card">
         <h2>Your words</h2>
+        <div class="stack">${LEVEL_ORDER.map(l =>
+          `<i class="lvl-${slug(l)}" style="flex-grow:${counts[l]}"></i>`).join('')}</div>
         <div class="levels">
           ${LEVEL_ORDER.map(l => `<div><b>${counts[l]}</b>${levelPill(l)}</div>`).join('')}
         </div>
         <p class="tr">${pool().length} words · ${dueNow} due for review now</p>
         ${state.verifiedOnly ? '<p class="note">Showing verified content only.</p>' : ''}
       </div>
-      <button class="btn" onclick="session = null; showTab('practice')">Practice</button>
+      <button class="btn" onclick="session = null; showTab('practice')">${dueNow ? `Practice · ${dueNow} due` : 'Practice'}</button>
       <button class="btn grey" onclick="showTab('grammar')">Grammar</button>`;
   },
 
@@ -224,7 +281,7 @@ const tabs = {
     const word = session.queue[0];
     const answer = revealed
       ? `<hr>
-         <h3>${word.en}</h3>
+         <h3 class="answer">${word.en}</h3>
          ${posPill(word.pos)} ${levelPill(levelOf(word.id))} ${verifyPill('w:' + word.id)}
          ${word.note ? `<p class="note">${word.note}</p>` : ''}
          <div class="pa">Punjabi: <span dir="rtl">${word.pa}</span> (${word.paTr})</div>
@@ -238,11 +295,12 @@ const tabs = {
       : `<button class="btn grey" onclick="revealed = true; showTab('practice')">Show answer</button>`;
 
     view.innerHTML = `
-      <p class="tr">${session.queue.length} left</p>
-      <div class="card">
+      <div class="bar"><i style="width:${session.right / session.total * 100}%"></i></div>
+      <div class="card flash" ${revealed ? '' : `onclick="revealed = true; showTab('practice')"`}>
         <div class="ur">${word.ur}</div>
         <div class="tr">${word.urTr}</div>
-        ${answer}
+        ${revealed ? '' : '<div class="tap-hint">tap to reveal</div>'}
+        <div class="answer-slot">${answer}</div>
       </div>
       ${buttons}`;
   },
@@ -267,15 +325,17 @@ const tabs = {
   grammar() {
     const sentence = sentences.find(s => s.id === grammar.id);
     let body;
-    if (grammar.mode === 'quiz') body = quizView();
+    if (grammar.mode === 'verbs') body = Verbs.render();
+    else if (grammar.mode === 'quiz') body = quizView();
     else body = sentence ? sentenceDetail(sentence) : sentenceList();
 
     view.innerHTML = `
       <div class="row">
         <button class="btn ${grammar.mode === 'learn' ? '' : 'grey'}" onclick="setMode('learn')">Sentences</button>
         <button class="btn ${grammar.mode === 'quiz' ? '' : 'grey'}" onclick="setMode('quiz')">Quiz</button>
+        <button class="btn ${grammar.mode === 'verbs' ? '' : 'grey'}" onclick="setMode('verbs')">Verbs</button>
       </div>
-      <div class="row">
+      <div class="row" ${grammar.mode === 'verbs' ? 'hidden' : ''}>
         <button class="btn small ${grammar.lang === 'ur' ? '' : 'grey'}" onclick="setLang('ur')">Urdu</button>
         <button class="btn small ${grammar.lang === 'pa' ? '' : 'grey'}" onclick="setLang('pa')">Punjabi</button>
       </div>
@@ -329,7 +389,7 @@ function sessionEnd() {
   const nextDue = upcoming.length ? Math.min(...upcoming.map(w => state.cards[w.id].due)) - Date.now() : null;
 
   const summary = session.total
-    ? `<h2>Session complete 🎉</h2><p>✅ ${session.right} right · ❌ ${session.wrong} missed</p>`
+    ? `${icon('trophy', 'big')}<h2>Session complete</h2><p>${session.right} right · ${session.wrong} missed</p>`
     : `<h2>Nothing due right now</h2>`;
   const wait = nextDue !== null ? `<p class="tr">Next review is due in ${formatWait(nextDue)}.</p>` : '';
 
@@ -340,8 +400,9 @@ function sessionEnd() {
   const ahead = upcoming.length
     ? `<button class="btn grey" onclick="startSession('ahead')">Review ahead (weakest first)</button>` : '';
 
+  if (session.total && !session.celebrated) { session.celebrated = true; confetti(); }
   view.innerHTML = `
-    <div class="card">${summary}${wait}<p>${unseen} new words left to learn.</p></div>
+    <div class="card ${session.total ? 'celebrate' : ''}">${summary}${wait}<p>${unseen} new words left to learn.</p></div>
     ${newButtons}${ahead}
     <button class="btn grey" onclick="showTab('grammar'); setMode('quiz')">Take the grammar quiz</button>`;
 }
@@ -502,20 +563,35 @@ function answerQuiz(i) {
   const q = grammar.q;
   if (q.answer !== null) return;
   q.answer = i;
-  if (q.options[i] === q.correct) { state.quiz.right++; state.xp += 5; }
-  else state.quiz.wrong++;
+  const ok = q.options[i] === q.correct;
+  if (ok) { state.quiz.right++; state.xp += 5; }
+  else { state.quiz.wrong++; buzz(40); }
   save();
   showTab('grammar');
+  if (ok) floatText('+5 XP');
 }
 
 function nextQuiz() { grammar.q = null; showTab('grammar'); }
 
 // ---------- App shell ----------
 
+let lastScreen = '';
+let lastStats = '';
+
 function showTab(name) {
   document.querySelectorAll('nav button').forEach(b =>
     b.classList.toggle('on', b.dataset.t === name));
-  document.querySelector('#stats').textContent = `🔥${state.streak}  ⭐${state.xp}`;
+
+  // Header chips pop when their value changes.
+  const stats = document.querySelector('#stats');
+  const chip = text => `<span class="stat ${lastStats && lastStats !== `${state.streak}|${state.xp}` ? 'pop' : ''}">${text}</span>`;
+  stats.innerHTML = chip(icon('flame') + state.streak) + chip(icon('star') + state.xp);
+  lastStats = `${state.streak}|${state.xp}`;
+
+  // Slide content in only when the screen changes, not on every tap within it.
+  const screen = name + (name === 'practice' ? session?.queue[0]?.id : '') + grammar.mode + grammar.id;
+  view.classList.toggle('enter', screen !== lastScreen);
+  lastScreen = screen;
   tabs[name]();
 }
 
@@ -553,6 +629,7 @@ async function importBackup(file) {
       last: +data.last || 0,
       quiz: { right: +data.quiz?.right || 0, wrong: +data.quiz?.wrong || 0 },
       verifiedOnly: !!data.verifiedOnly,
+      verbs: Verbs.sanitize(data.verbs),
     });
     save();
     showTab('profile');
@@ -562,6 +639,15 @@ async function importBackup(file) {
 }
 
 // Startup
+Verbs.init({
+  progress: () => state.verbs,
+  save,
+  addXp: n => { state.xp += n; },
+  chipsHtml,
+  rerender: () => showTab('grammar'),
+  cheer: floatText,
+  buzz,
+});
 document.querySelectorAll('nav button').forEach(b =>
   b.onclick = () => { if (b.dataset.t === 'practice') session = null; showTab(b.dataset.t); });
 

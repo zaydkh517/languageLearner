@@ -11,7 +11,7 @@ let index = 0;
 let results = JSON.parse(localStorage.getItem(KEY) || '{"approved":[],"fixes":[]}');
 const saveResults = () => localStorage.setItem(KEY, JSON.stringify(results));
 
-// Item keys match the app: w:<word id>, e:<word id>:<n>, s:<sentence id>.
+// Item keys match the app: w:<word id>, e:<word id>:<n>, s:<sentence id>, v:<verb>|<pattern>|<subject>.
 
 function wordHtml(w) {
   return `<small>WORD</small>
@@ -41,8 +41,17 @@ function sentenceHtml(s) {
       <p class="note">${parts(s.ur)}</p><p class="note">${parts(s.pa)}</p></details>`;
 }
 
+// One verb-challenge sentence (Urdu only), with its pattern and the word-by-word breakdown.
+function formHtml(f, pattern, verb) {
+  const text = i => f.tokens.map(t => t[i]).join(' ');
+  return `<small>VERB FORM · ${pattern.name} · ${verb.tr} (${verb.en}) · subject: ${f.subject.replace('_', ' ')}</small>
+    <div class="ur" dir="rtl">${text(0)}</div><div class="tr">${text(1)}</div>
+    <details><summary>Word-by-word breakdown</summary>
+      <p class="note">${f.tokens.map(t => `${t[0]} (${t[1]}) = ${t[3]}`).join('<br>')}</p></details>`;
+}
+
 // Everything not yet approved by the family and not already answered on this device.
-function buildItems(words, examples, sentences, approved) {
+function buildItems(words, examples, sentences, approved, verbData) {
   const params = new URLSearchParams(location.search);
   const from = +params.get('from') || 1;
   const to = +params.get('to') || Infinity;
@@ -50,12 +59,19 @@ function buildItems(words, examples, sentences, approved) {
   const list = [];
   const add = (key, html) => { if (!answered.has(key)) list.push({ key, html }); };
 
-  words.forEach((w, n) => {
+  // ?verbs=1 reviews only the verb-challenge sentences; otherwise they come after everything else.
+  const verbsOnly = params.get('verbs') === '1';
+  if (!verbsOnly) words.forEach((w, n) => {
     if (n + 1 < from || n + 1 > to) return;
     add('w:' + w.id, wordHtml(w));
     (examples[w.id] || []).forEach((e, j) => add(`e:${w.id}:${j}`, exampleHtml(e, w)));
   });
-  if (from === 1 && to === Infinity) sentences.forEach(s => add('s:' + s.id, sentenceHtml(s)));
+  if (!verbsOnly && from === 1 && to === Infinity) sentences.forEach(s => add('s:' + s.id, sentenceHtml(s)));
+  if (verbsOnly || (from === 1 && to === Infinity)) {
+    const patterns = Object.fromEntries(verbData.patterns.map(p => [p.id, p]));
+    const verbs = Object.fromEntries(verbData.verbs.map(v => [v.id, v]));
+    for (const f of verbData.forms) add(`v:${f.verb}|${f.pattern}|${f.subject}`, formHtml(f, patterns[f.pattern], verbs[f.verb]));
+  }
   return list;
 }
 
@@ -124,9 +140,9 @@ async function sendResults() {
   if (navigator.share) navigator.share({ text }).catch(() => {});
 }
 
-Promise.all(['words', 'examples', 'sentences', 'verified'].map(n =>
+Promise.all(['words', 'examples', 'sentences', 'verified', 'verbs/verbs', 'verbs/patterns', 'verbs/forms'].map(n =>
   fetch(`data/${n}.json`).then(r => r.json())
-)).then(([words, examples, sentences, verified]) => {
-  items = buildItems(words, examples, sentences, verified.approved);
+)).then(([words, examples, sentences, verified, verbs, patterns, forms]) => {
+  items = buildItems(words, examples, sentences, verified.approved, { verbs, patterns, forms });
   render();
 });

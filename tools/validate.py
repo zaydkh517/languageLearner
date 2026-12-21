@@ -53,6 +53,7 @@ for s in sentences:
 # Verified keys must point at real items.
 valid = {f'w:{w["id"]}' for w in words} | {f's:{s["id"]}' for s in sentences}
 valid |= {f'e:{wid}:{n}' for wid, lst in examples.items() for n in range(len(lst))}
+valid |= {f"v:{f['verb']}|{f['pattern']}|{f['subject']}" for f in json.load(open('data/verbs/forms.json'))}
 for k in sorted(approved - valid): err(f'verified.json has unknown key {k}')
 
 few = sum(1 for w in words if len(examples.get(w['id'], [])) < 3)
@@ -62,3 +63,4 @@ print(f'{len(words)} words, {sum(map(len, examples.values()))} examples, '
 if errors:
     print(f'{len(errors)} PROBLEMS:'); [print(' -', e) for e in errors]; sys.exit(1)
 print('OK')
+import subprocess; sys.exit(subprocess.call([sys.executable, 'tools/validate_verbs.py']))
