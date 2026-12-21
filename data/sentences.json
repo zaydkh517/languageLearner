@@ -1,0 +1,229 @@
+[
+{"id":"s1","en":"I am going home.","type":"statement","tense":"present continuous",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb stem + raha (Punjabi: reya) + hoon / aan = 'am ___-ing'. raha is the -ing marker.",
+ "ur":{"text":"میں گھر جا رہا ہوں","tr":"main ghar ja raha hoon","tokens":[
+  ["میں","main","pronoun","I"],
+  ["گھر","ghar","noun","home"],
+  ["جا","ja","verb","go (verb stem)","The stem is the verb without -na: jaana becomes ja."],
+  ["رہا","raha","auxiliary","-ing marker","Changes with the speaker: raha (m), rahi (f)."],
+  ["ہوں","hoon","auxiliary","am","Goes with main."]]},
+ "pa":{"text":"میں گھر جا ریا آں","tr":"main ghar ja reya aan","tokens":[
+  ["میں","main","pronoun","I"],
+  ["گھر","ghar","noun","home"],
+  ["جا","ja","verb","go (verb stem)"],
+  ["ریا","reya","auxiliary","-ing marker","reya (m), rahi (f)."],
+  ["آں","aan","auxiliary","am"]]}},
+
+{"id":"s2","en":"Where are you going?","type":"question","tense":"present continuous",
+ "typeWhy":"kahan / kithe (where) is a question word.",
+ "tenseWhy":"ja + rahe + hain / o: the same -ing pattern, with respectful aap / tusi.",
+ "ur":{"text":"آپ کہاں جا رہے ہیں؟","tr":"aap kahan ja rahe hain?","tokens":[
+  ["آپ","aap","pronoun","you (respectful)"],
+  ["کہاں","kahan","question","where"],
+  ["جا","ja","verb","go (verb stem)"],
+  ["رہے","rahe","auxiliary","-ing marker","rahe goes with aap (respectful / plural)."],
+  ["ہیں","hain","auxiliary","are","Goes with aap."]]},
+ "pa":{"text":"تسی کتھے جا رہے او؟","tr":"tusi kithe ja rahe o?","tokens":[
+  ["تسی","tusi","pronoun","you"],
+  ["کتھے","kithe","question","where"],
+  ["جا","ja","verb","go (verb stem)"],
+  ["رہے","rahe","auxiliary","-ing marker"],
+  ["او","o","auxiliary","are"]]}},
+
+{"id":"s3","en":"Will you eat?","type":"question","tense":"future",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"verb + ge = 'will'. khaao + ge = will eat.",
+ "ur":{"text":"کیا تم کھانا کھاؤ گے؟","tr":"kya tum khaana khaoge?","tokens":[
+  ["کیا","kya","question","(starts a yes/no question)"],
+  ["تم","tum","pronoun","you"],
+  ["کھانا","khaana","noun","food"],
+  ["کھاؤ","khaao","verb","eat (tum form)"],
+  ["گے","ge","auxiliary","will (future marker)","ge (tum / plural), ga (m), gi (f)."]]},
+ "pa":{"text":"کی تسی کھانا کھاؤ گے؟","tr":"ki tusi khaana khaoge?","tokens":[
+  ["کی","ki","question","(starts a yes/no question)"],
+  ["تسی","tusi","pronoun","you"],
+  ["کھانا","khaana","noun","food"],
+  ["کھاؤ","khaao","verb","eat (tusi form)"],
+  ["گے","ge","auxiliary","will (future marker)"]]}},
+
+{"id":"s4","en":"Drink water.","type":"command","tense":"imperative",
+ "typeWhy":"No subject, and the verb is in its bare command form.",
+ "tenseWhy":"Commands have their own form: stem + o for tum (pi + yo).",
+ "ur":{"text":"پانی پیو","tr":"paani piyo","tokens":[
+  ["پانی","paani","noun","water"],
+  ["پیو","piyo","verb","drink! (command, tum form)","Casual: pi. Respectful: peejiye."]]},
+ "pa":{"text":"پانی پیو","tr":"paani piyo","tokens":[
+  ["پانی","paani","noun","water"],
+  ["پیو","piyo","verb","drink! (command)"]]}},
+
+{"id":"s5","en":"Come here.","type":"command","tense":"imperative",
+ "typeWhy":"The verb is in command form and there is no subject.",
+ "tenseWhy":"aao is the tum command of aana.",
+ "ur":{"text":"یہاں آؤ","tr":"yahan aao","tokens":[
+  ["یہاں","yahan","adverb","here"],
+  ["آؤ","aao","verb","come! (command, tum form)","Casual: aa. Respectful: aaiye."]]},
+ "pa":{"text":"ایتھے آؤ","tr":"ethe aao","tokens":[
+  ["ایتھے","ethe","adverb","here"],
+  ["آؤ","aao","verb","come! (command)","Casual: aa."]]}},
+
+{"id":"s6","en":"Close the door.","type":"command","tense":"imperative",
+ "typeWhy":"Command form of karna at the end.",
+ "tenseWhy":"karo is the tum command of karna. band karo = 'make closed'.",
+ "ur":{"text":"دروازہ بند کرو","tr":"darwaza band karo","tokens":[
+  ["دروازہ","darwaza","noun","door"],
+  ["بند","band","adjective","closed"],
+  ["کرو","karo","verb","do! (command, tum form)","Many Urdu commands are: noun or adjective + karo."]]},
+ "pa":{"text":"بوہا بند کرو","tr":"boha band karo","tokens":[
+  ["بوہا","boha","noun","door"],
+  ["بند","band","adjective","closed"],
+  ["کرو","karo","verb","do! (command)"]]}},
+
+{"id":"s7","en":"He went to school yesterday.","type":"statement","tense":"simple past",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"gaya is the past form of jaana, so kal means 'yesterday' here.",
+ "ur":{"text":"وہ کل اسکول گیا","tr":"woh kal school gaya","tokens":[
+  ["وہ","woh","pronoun","he"],
+  ["کل","kal","adverb","yesterday","kal means yesterday OR tomorrow. The verb's tense decides."],
+  ["اسکول","school","noun","school"],
+  ["گیا","gaya","verb","went (past, masculine)","gaya (m), gayi (f), gaye (plural)."]]},
+ "pa":{"text":"اوہ کل اسکول گیا","tr":"oh kal school gaya","tokens":[
+  ["اوہ","oh","pronoun","he"],
+  ["کل","kal","adverb","yesterday","Past verb, so yesterday."],
+  ["اسکول","school","noun","school"],
+  ["گیا","gaya","verb","went (past, masculine)"]]}},
+
+{"id":"s8","en":"I will come home tomorrow.","type":"statement","tense":"future",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"aaoon / aawaan + ga = will come. Same kal as before, but the verb is future, so it means tomorrow.",
+ "ur":{"text":"میں کل گھر آؤں گا","tr":"main kal ghar aaoonga","tokens":[
+  ["میں","main","pronoun","I"],
+  ["کل","kal","adverb","tomorrow","Future verb, so tomorrow."],
+  ["گھر","ghar","noun","home"],
+  ["آؤں","aaoon","verb","come (I form)"],
+  ["گا","ga","auxiliary","will (future marker, masculine)","Women say gi."]]},
+ "pa":{"text":"میں کل گھر آواں گا","tr":"main kal ghar aawaan ga","tokens":[
+  ["میں","main","pronoun","I"],
+  ["کل","kal","adverb","tomorrow"],
+  ["گھر","ghar","noun","home"],
+  ["آواں","aawaan","verb","come (I form)"],
+  ["گا","ga","auxiliary","will (future marker)"]]}},
+
+{"id":"s9","en":"I drink tea every day.","type":"statement","tense":"present habitual",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"verb stem + ta (Punjabi: nda) + hoon / aan = something you do regularly. Compare ja raha hoon = happening right now.",
+ "ur":{"text":"میں روز چائے پیتا ہوں","tr":"main roz chai peeta hoon","tokens":[
+  ["میں","main","pronoun","I"],
+  ["روز","roz","adverb","every day"],
+  ["چائے","chai","noun","tea"],
+  ["پیتا","peeta","verb","drink (habitual, masculine)","peeta (m), peeti (f)."],
+  ["ہوں","hoon","auxiliary","am"]]},
+ "pa":{"text":"میں روز چاہ پیندا آں","tr":"main roz chah pinda aan","tokens":[
+  ["میں","main","pronoun","I"],
+  ["روز","roz","adverb","every day"],
+  ["چاہ","chah","noun","tea"],
+  ["پیندا","pinda","verb","drink (habitual, masculine)","pinda (m), pindi (f)."],
+  ["آں","aan","auxiliary","am"]]}},
+
+{"id":"s10","en":"This is my house.","type":"statement","tense":"present",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"hai = is. Sentences about what something is end with hai.",
+ "ur":{"text":"یہ میرا گھر ہے","tr":"yeh mera ghar hai","tokens":[
+  ["یہ","yeh","pronoun","this"],
+  ["میرا","mera","pronoun","my","mera matches ghar (masculine)."],
+  ["گھر","ghar","noun","house"],
+  ["ہے","hai","auxiliary","is"]]},
+ "pa":{"text":"ایہہ میرا گھر اے","tr":"eh mera ghar ae","tokens":[
+  ["ایہہ","eh","pronoun","this"],
+  ["میرا","mera","pronoun","my"],
+  ["گھر","ghar","noun","house"],
+  ["اے","ae","auxiliary","is"]]}},
+
+{"id":"s11","en":"The water is cold.","type":"statement","tense":"present",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"hai = is.",
+ "ur":{"text":"پانی ٹھنڈا ہے","tr":"paani thanda hai","tokens":[
+  ["پانی","paani","noun","water"],
+  ["ٹھنڈا","thanda","adjective","cold","-a ending because paani is masculine."],
+  ["ہے","hai","auxiliary","is"]]},
+ "pa":{"text":"پانی ٹھنڈا اے","tr":"paani thanda ae","tokens":[
+  ["پانی","paani","noun","water"],
+  ["ٹھنڈا","thanda","adjective","cold"],
+  ["اے","ae","auxiliary","is"]]}},
+
+{"id":"s12","en":"What is your name?","type":"question","tense":"present",
+ "typeWhy":"kya / ki here means 'what'. It is in the middle, not the start.",
+ "tenseWhy":"hai = is.",
+ "ur":{"text":"تمہارا نام کیا ہے؟","tr":"tumhara naam kya hai?","tokens":[
+  ["تمہارا","tumhara","pronoun","your"],
+  ["نام","naam","noun","name"],
+  ["کیا","kya","question","what"],
+  ["ہے","hai","auxiliary","is"]]},
+ "pa":{"text":"تہاڈا ناں کی اے؟","tr":"tuhada naa ki ae?","tokens":[
+  ["تہاڈا","tuhada","pronoun","your"],
+  ["ناں","naa","noun","name"],
+  ["کی","ki","question","what"],
+  ["اے","ae","auxiliary","is"]]}},
+
+{"id":"s13","en":"How are you?","type":"question","tense":"present",
+ "typeWhy":"kaise / kiven (how) is a question word.",
+ "tenseWhy":"hain = are.",
+ "ur":{"text":"آپ کیسے ہیں؟","tr":"aap kaise hain?","tokens":[
+  ["آپ","aap","pronoun","you (respectful)"],
+  ["کیسے","kaise","question","how"],
+  ["ہیں","hain","auxiliary","are"]]},
+ "pa":{"text":"تسی کِویں او؟","tr":"tusi kiven o?","tokens":[
+  ["تسی","tusi","pronoun","you"],
+  ["کِویں","kiven","question","how"],
+  ["او","o","auxiliary","are"]]}},
+
+{"id":"s14","en":"Sit here.","type":"command","tense":"imperative",
+ "typeWhy":"The verb is in command form and there is no subject.",
+ "tenseWhy":"baitho is the tum command of baithna.",
+ "ur":{"text":"یہاں بیٹھو","tr":"yahan baitho","tokens":[
+  ["یہاں","yahan","adverb","here"],
+  ["بیٹھو","baitho","verb","sit! (command, tum form)","Casual: baith. Respectful: baithiye."]]},
+ "pa":{"text":"ایتھے بیٹھو","tr":"ethe baitho","tokens":[
+  ["ایتھے","ethe","adverb","here"],
+  ["بیٹھو","baitho","verb","sit! (command)"]]}},
+
+{"id":"s15","en":"I ate roti.","type":"statement","tense":"simple past",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"khaayi / khaadi is the past form of khaana. It matches roti (feminine), not the person eating.",
+ "ur":{"text":"میں نے روٹی کھائی","tr":"main ne roti khaayi","tokens":[
+  ["میں","main","pronoun","I"],
+  ["نے","ne","particle","(marks the doer in the past)","Urdu adds ne after the doer in most past-tense sentences. Punjabi leaves it out."],
+  ["روٹی","roti","noun","roti / bread"],
+  ["کھائی","khaayi","verb","ate (past, feminine to match roti)"]]},
+ "pa":{"text":"میں روٹی کھادی","tr":"main roti khaadi","tokens":[
+  ["میں","main","pronoun","I"],
+  ["روٹی","roti","noun","roti / bread"],
+  ["کھادی","khaadi","verb","ate (past, feminine to match roti)","No 'ne' in Punjabi."]]}},
+
+{"id":"s16","en":"I am not going.","type":"statement","tense":"present continuous",
+ "typeWhy":"A plain statement (negative).",
+ "tenseWhy":"nahin goes before the verb. hoon is often dropped.",
+ "ur":{"text":"میں نہیں جا رہا","tr":"main nahin ja raha","tokens":[
+  ["میں","main","pronoun","I"],
+  ["نہیں","nahin","particle","not"],
+  ["جا","ja","verb","go (verb stem)"],
+  ["رہا","raha","auxiliary","-ing marker"]]},
+ "pa":{"text":"میں نئیں جا ریا","tr":"main nai ja reya","tokens":[
+  ["میں","main","pronoun","I"],
+  ["نئیں","nai","particle","not"],
+  ["جا","ja","verb","go (verb stem)"],
+  ["ریا","reya","auxiliary","-ing marker"]]}},
+
+{"id":"s17","en":"I need water.","type":"statement","tense":"present",
+ "typeWhy":"A plain statement.",
+ "tenseWhy":"chahiye already means 'is needed', so no extra helper verb is required in Urdu.",
+ "ur":{"text":"مجھے پانی چاہیے","tr":"mujhe paani chahiye","tokens":[
+  ["مجھے","mujhe","pronoun","to me","main + ko = mujhe. Urdu says 'to me, water is needed'."],
+  ["پانی","paani","noun","water"],
+  ["چاہیے","chahiye","verb","is needed"]]},
+ "pa":{"text":"مینوں پانی چاہیدا اے","tr":"mainu paani chahida ae","tokens":[
+  ["مینوں","mainu","pronoun","to me"],
+  ["پانی","paani","noun","water"],
+  ["چاہیدا","chahida","verb","is needed"],
+  ["اے","ae","auxiliary","is"]]}}
+]
