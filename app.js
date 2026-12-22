@@ -221,18 +221,36 @@ const typePill = type => `<span class="pill type-${type}">${type}</span>`;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 
+// ---------- Pronunciation (files made by tools/make_audio.py) ----------
+
+let audioFiles = new Set(); // names listed in audio/index.json
+let currentAudio = null;
+
+// Fetched as a blob first: Safari can't seek into audio served from the offline cache.
+async function playAudio(name) {
+  try {
+    const blob = await (await fetch(`audio/ur/${name}.mp3`)).blob();
+    currentAudio?.pause();
+    currentAudio = new Audio(URL.createObjectURL(blob));
+    currentAudio.onended = () => URL.revokeObjectURL(currentAudio.src);
+    await currentAudio.play();
+  } catch { /* no file or playback blocked: stay silent */ }
+}
+const speakBtn = name => audioFiles.has(name)
+  ? `<button class="speak" aria-label="Play pronunciation" onclick="event.stopPropagation(); playAudio('${name}')">🔊</button>` : '';
+
 // Up to MAX_EXAMPLES example sentences for a word (only verified ones in verified-only mode).
 function exampleBlock(id) {
   const shown = (examples[id] || [])
-    .map((e, n) => ({ e, key: `e:${id}:${n}` }))
+    .map((e, n) => ({ e, n, key: `e:${id}:${n}` }))
     .filter(x => visible(x.key))
     .slice(0, MAX_EXAMPLES);
   if (!shown.length) return '<p class="note">No verified example yet.</p>';
 
-  return shown.map(({ e, key }) => `
+  return shown.map(({ e, key, n }) => `
     <div class="example">
       <div class="ur small" dir="rtl">${e.ur}</div>
-      <div class="tr">${e.urTr}</div>
+      <div class="tr">${e.urTr} ${speakBtn(`e-${id}-${n}`)}</div>
       <div class="pa"><span dir="rtl">${e.pa}</span> · ${e.paTr}</div>
       <div>${e.en}</div>
       ${verifyPill(key)}
@@ -298,7 +316,7 @@ const tabs = {
       <div class="bar"><i style="width:${session.right / session.total * 100}%"></i></div>
       <div class="card flash" ${revealed ? '' : `onclick="revealed = true; showTab('practice')"`}>
         <div class="ur">${word.ur}</div>
-        <div class="tr">${word.urTr}</div>
+        <div class="tr">${word.urTr} ${speakBtn('w-' + word.id)}</div>
         ${revealed ? '' : '<div class="tap-hint">tap to reveal</div>'}
         <div class="answer-slot">${answer}</div>
       </div>
@@ -429,7 +447,7 @@ function renderWordList() {
         <div class="w">
           <div>
             <b>${w.en}</b> ${posPill(w.pos)} ${levelPill(levelOf(w.id))} ${verifyPill('w:' + w.id)}
-            <div class="tr">${w.urTr} · <span class="pa">${w.paTr}</span></div>
+            <div class="tr">${w.urTr} ${speakBtn('w-' + w.id)} · <span class="pa">${w.paTr}</span></div>
             ${w.note ? `<div class="note">${w.note}</div>` : ''}
           </div>
           <div class="ur" dir="rtl">${w.ur}</div>
@@ -650,6 +668,8 @@ Verbs.init({
 });
 document.querySelectorAll('nav button').forEach(b =>
   b.onclick = () => { if (b.dataset.t === 'practice') session = null; showTab(b.dataset.t); });
+
+fetch('audio/index.json').then(r => r.json()).then(list => { audioFiles = new Set(list); }).catch(() => {});
 
 Promise.all(['words', 'sentences', 'examples', 'verified'].map(name =>
   fetch(`data/${name}.json`).then(r => r.json())

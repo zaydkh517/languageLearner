@@ -334,3 +334,6 @@ details summary { cursor: pointer; color: var(--muted); }
 
 /* Netlify's free plan injects a badge iframe into the page; hide it. */
 #nl-badge-frame { display: none !important; }
+
+/* Pronunciation button */
+.speak { border: 0; background: none; font-size: 20px; padding: 0 6px; cursor: pointer; }
