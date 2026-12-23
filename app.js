@@ -394,6 +394,7 @@ const tabs = {
     const quizTotal = state.quiz.right + state.quiz.wrong;
     const total = pool().length;
     view.innerHTML = `
+      ${syncCardHtml()}
       ${profileCardHtml()}
       <div class="card">
         <h2>${state.xp} XP · ${state.streak}-day streak</h2>
@@ -421,7 +422,6 @@ const tabs = {
         <p class="note">Send this link to family so they can check the Punjabi and Urdu.</p>
         <a href="review.html">${location.origin}/review.html</a>
       </div>
-      ${syncCardHtml()}
       <p class="note">Progress is saved on this device. Back it up now and then.</p>
       <button class="btn" onclick="exportBackup()">Export backup</button>
       <label class="btn grey" style="text-align:center">

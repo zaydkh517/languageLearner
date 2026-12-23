@@ -14,6 +14,8 @@ the row-level-security policy below is what protects data. Never put the `servic
        alter table progress enable row level security;
        create policy "own row" on progress for all
          using (auth.uid() = user_id) with check (auth.uid() = user_id);
+       -- newer projects don't expose new tables to the API roles; without this: "permission denied for table progress"
+       grant select, insert, update on table public.progress to authenticated;
 
 2. Authentication > Providers > Email: turn OFF "Confirm email" (Supabase's built-in mailer failed with a 500, so no email is used).
 3. Authentication > URL Configuration: Site URL = https://learnurdu69.netlify.app
