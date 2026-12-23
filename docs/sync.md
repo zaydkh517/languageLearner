@@ -15,9 +15,10 @@ the row-level-security policy below is what protects data. Never put the `servic
        create policy "own row" on progress for all
          using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
-2. Authentication > Email Templates > "Magic Link": make the body show the code, e.g.
-   `Your LearnUrdu code: {{ .Token }}`. (A link would open Safari, not the home-screen app.)
+2. Authentication > Providers > Email: turn OFF "Confirm email" (Supabase's built-in mailer failed with a 500, so no email is used).
 3. Authentication > URL Configuration: Site URL = https://learnurdu69.netlify.app
+
+Sign-in is email + password: "Create account" once, "Sign in" on other devices. Forgotten password: reset it in the dashboard (Authentication > Users).
 
 ## How it merges
 Per card the copy with more answers wins; XP is the max; everything else comes from the newer copy.

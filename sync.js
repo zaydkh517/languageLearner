@@ -1,5 +1,5 @@
 // Cloud sync through Supabase (free tier). No SDK: plain fetch calls.
-// Sign in with an emailed 6-digit code, then progress is merged between devices.
+// Sign in with email + password, then progress is merged between devices.
 // The key below is a "publishable" key: it is meant to be public. The database's
 // row-level security (see docs/sync.md) is what keeps each user's row private.
 
@@ -8,7 +8,7 @@ const SUPABASE_KEY = 'sb_publishable_IwQWJm26NOkFBJR9YsBv5w_7zsbUlfh';
 const AUTH_KEY = 'learnurdu-auth'; // kept apart from progress so it is never uploaded
 const SYNC_DELAY = 4000;           // wait this long after the last change before syncing
 
-const sync = { step: 'email', email: '', msg: '', busy: false, timer: null };
+const sync = { email: '', msg: '', busy: false, timer: null };
 
 const getAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY)); } catch { return null; } };
 
@@ -86,22 +86,18 @@ function scheduleSync() {
 
 // ---------- Sign in ----------
 
-async function sendCode() {
+// Email + password. Create account once (first device), then sign in on the others.
+// Needs "Confirm email" turned off in Supabase, or sign-up returns no session.
+async function signInWith(create) {
   const email = document.querySelector('#syncEmail').value.trim();
-  if (!email) return;
+  const password = document.querySelector('#syncPassword').value;
   sync.email = email;
   try {
-    await api('/auth/v1/otp', { method: 'POST', body: { email, create_user: true } });
-    sync.step = 'code'; sync.msg = 'Code sent to ' + email;
-  } catch (e) { sync.msg = e.message; }
-  showTab('profile');
-}
-
-async function verifyCode() {
-  const token = document.querySelector('#syncCode').value.trim();
-  try {
-    saveSession(await api('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: sync.email, token } }));
-    sync.step = 'email'; sync.msg = '';
+    const r = await api(create ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password',
+      { method: 'POST', body: { email, password } });
+    if (!r.access_token) throw new Error('Turn off "Confirm email" in Supabase (Authentication > Providers > Email)');
+    saveSession(r);
+    sync.msg = '';
     showTab('profile');
     syncNow();
   } catch (e) { sync.msg = e.message; showTab('profile'); }
@@ -109,7 +105,7 @@ async function verifyCode() {
 
 function signOut() {
   localStorage.removeItem(AUTH_KEY);
-  sync.step = 'email'; sync.msg = '';
+  sync.msg = '';
   showTab('profile');
 }
 
@@ -125,14 +121,12 @@ function syncCardHtml() {
     body = `<p class="note">Signed in as ${escapeText(auth.email)}. Progress syncs by itself.</p>
       <button class="btn" onclick="syncNow()">Sync now</button>
       <button class="btn grey" onclick="signOut()">Sign out</button>`;
-  } else if (sync.step === 'code') {
-    body = `<input id="syncCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email">
-      <button class="btn" onclick="verifyCode()">Verify</button>
-      <button class="btn grey" onclick="sync.step = 'email'; showTab('profile')">Use another email</button>`;
   } else {
-    body = `<p class="note">Sign in on each device to keep progress the same everywhere.</p>
+    body = `<p class="note">Same email and password on every device. First time: Create account.</p>
       <input id="syncEmail" type="email" autocomplete="email" placeholder="Email" value="${escapeText(sync.email)}">
-      <button class="btn" onclick="sendCode()">Email me a code</button>`;
+      <input id="syncPassword" type="password" autocomplete="current-password" placeholder="Password (6+ characters)">
+      <button class="btn" onclick="signInWith(false)">Sign in</button>
+      <button class="btn grey" onclick="signInWith(true)">Create account</button>`;
   }
   return `<div class="card"><b>Sync across devices</b>${body}${msg}</div>`;
 }
