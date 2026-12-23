@@ -50,12 +50,26 @@ try {
   check('every part of speech has a color', noColor.length === 0, noColor.join(','));
 
   await run("showTab('grammar')");
-  const gtext = await run("document.querySelector('#view').innerText");
-  check('grammar tab lists sentences', gtext.includes(sentences[sentences.length - 1].en), sentences[sentences.length - 1].en);
+  // Meaning quiz: 4 distinct options, one correct, and after answering every word shows its part of speech.
+  let meaningOk = true;
+  for (let i = 0; i < 40; i++) {
+    await run('meaningView()');
+    meaningOk = meaningOk && await run('grammar.m.options.length === 4 && new Set(grammar.m.options.map(o => o.id)).size === 4');
+    await run('answerMeaning(grammar.m.correct)');
+    meaningOk = meaningOk && await run("document.querySelectorAll('#view .chip .posname').length === grammar.m.s[grammar.lang].tokens.length && document.querySelector('#view .card.right') !== null");
+    await run('nextMeaningQ()');
+  }
+  check('meaning quiz: 40 questions, word jobs shown after answering', meaningOk);
   await run("setMode('quiz')");
   let quizOk = true;
-  for (let i = 0; i < 60; i++) { quizOk = quizOk && await run('grammar.q.options.length >= 2'); await run('answerQuiz(0)'); await run('nextQuiz()'); }
-  check('grammar quiz runs 60 questions', quizOk);
+  const kinds = new Set();
+  for (let i = 0; i < 200; i++) {
+    quizOk = quizOk && await run('grammar.q.options.length >= 2 && new Set(grammar.q.options).size === grammar.q.options.length && grammar.q.options.includes(grammar.q.correct)');
+    kinds.add(await run('grammar.q.kind'));
+    await run('answerQuiz(0)'); await run('nextQuiz()');
+  }
+  check('grammar quiz runs 200 questions with valid options', quizOk);
+  check('grammar quiz uses at least 6 question kinds', kinds.size >= 6, [...kinds].join(','));
 
   // Verbs mode: every mode renders, answers are recorded, and a bad answer is remembered.
   await run("setMode('verbs')"); await wait(800);

@@ -303,14 +303,15 @@ var Verbs = (() => {
     const p = host.progress();
     if (!q) nextQuestion();
     return `
-    <div class="row">${MODES.map(([m, label]) => `<button class="btn small ${m === mode ? "" : "grey"}" onclick="Verbs.setMode('${m}')">${label}</button>`).join("")}</div>
-    <div class="row">${LEVEL_ORDER.map((l) => `<button class="btn small ${l === p.level ? "" : "grey"}" onclick="Verbs.setLevel('${l}')">${l}</button>`).join("")}</div>
-    ${mode === "identify" ? `<div class="row">
-      <button class="btn small ${sub === "meaning" ? "" : "grey"}" onclick="Verbs.setSub('meaning')">Meaning</button>
-      <button class="btn small ${sub === "grammar" ? "" : "grey"}" onclick="Verbs.setSub('grammar')">Grammar form</button></div>` : ""}
+    <div class="row verb-filters">
+      ${select("Verbs.setMode(this.value)", MODES.map(([m, label]) => [m, label, m === mode]))}
+      ${select("Verbs.setLevel(this.value)", LEVEL_ORDER.map((l) => [l, l, l === p.level]))}
+      ${mode === "identify" ? select("Verbs.setSub(this.value)", [["meaning", "Meaning", sub === "meaning"], ["grammar", "Grammar form", sub === "grammar"]]) : ""}
+    </div>
     ${q ? questionHtml(q) : '<p class="note">No question available at this level.</p>'}
     ${progressHtml(p)}`;
   }
+  var select = (onchange, opts) => `<select onchange="${onchange}">${opts.map(([v, l, on]) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   function questionHtml(q2) {
     const done = q2.answer !== null;
     const showsUrdu = q2.mode !== "identify";

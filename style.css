@@ -145,6 +145,8 @@ nav .ic { display: block; margin: 0 auto 2px; width: 26px; height: 26px; transit
 
 .row { display: flex; gap: 10px; }
 .row .btn { flex: 1; }
+.verb-filters { flex-wrap: wrap; }
+.verb-filters select { text-transform: capitalize; }
 
 /* Word bank search + filter */
 input, select {
@@ -154,6 +156,7 @@ input, select {
   padding: 10px;
   border: 2px solid var(--line);
   border-radius: 12px;
+  font: inherit;
   font-size: 16px;
   background: var(--surface);
   color: var(--text);

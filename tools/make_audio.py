@@ -7,7 +7,7 @@ Needs a free Azure Speech resource. Set the key in your own terminal, never in c
 
     python3 tools/make_audio.py --sample              two sample files (both voices) to pick a voice
     python3 tools/make_audio.py --voice ur-PK-UzmaNeural [--limit N]   make missing files, skip existing
-Files: w-<word id>.mp3 and e-<word id>-<n>.mp3. audio/index.json lists what exists (the app hides 🔊 for the rest).
+Files: w-<word id>.mp3, e-<word id>-<n>.mp3 and s-<sentence id>.mp3. audio/index.json lists what exists (the app hides 🔊 for the rest).
 """
 import argparse, json, os, sys, time
 from xml.sax.saxutils import escape
@@ -47,6 +47,8 @@ if not a.voice: sys.exit('Pick a voice with --voice (try --sample first).')
 examples = json.load(open('data/examples.json', encoding='utf-8'))
 jobs = [(f"w-{w['id']}", w['ur']) for w in words]
 jobs += [(f"e-{w['id']}-{n}", e['ur']) for w in words for n, e in enumerate(examples.get(w['id'], []))]
+sentences = json.load(open('data/sentences.json', encoding='utf-8'))
+jobs += [(f"s-{x['id']}", x['ur']['text']) for x in sentences]
 made = 0
 for name, text in jobs:
     path = f'{OUT}/{name}.mp3'

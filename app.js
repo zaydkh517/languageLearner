@@ -32,7 +32,7 @@ let posList = [];   // every part of speech in use (for quiz answer choices)
 let session = null; // { queue, total, right, wrong } for the current practice run
 let revealed = false;
 let wordLimit = PAGE_SIZE;
-let grammar = { mode: 'learn', lang: 'ur', id: null, token: null, q: null };
+let grammar = { mode: 'learn', lang: 'ur', token: null, q: null, m: null };
 
 // ---------- Saved progress ----------
 
@@ -341,15 +341,14 @@ const tabs = {
   },
 
   grammar() {
-    const sentence = sentences.find(s => s.id === grammar.id);
     let body;
     if (grammar.mode === 'verbs') body = Verbs.render();
     else if (grammar.mode === 'quiz') body = quizView();
-    else body = sentence ? sentenceDetail(sentence) : sentenceList();
+    else body = meaningView();
 
     view.innerHTML = `
       <div class="row">
-        <button class="btn ${grammar.mode === 'learn' ? '' : 'grey'}" onclick="setMode('learn')">Sentences</button>
+        <button class="btn ${grammar.mode === 'learn' ? '' : 'grey'}" onclick="setMode('learn')">Meaning</button>
         <button class="btn ${grammar.mode === 'quiz' ? '' : 'grey'}" onclick="setMode('quiz')">Quiz</button>
         <button class="btn ${grammar.mode === 'verbs' ? '' : 'grey'}" onclick="setMode('verbs')">Verbs</button>
       </div>
@@ -395,7 +394,7 @@ const tabs = {
 function toggleVerifiedOnly() {
   state.verifiedOnly = !state.verifiedOnly;
   session = null;
-  grammar.q = null;
+  grammar.q = null; grammar.m = null;
   save();
   showTab('profile');
 }
@@ -458,17 +457,6 @@ function renderWordList() {
 
 // ---------- Grammar: sentence breakdowns ----------
 
-function sentenceList() {
-  const list = sentencePool();
-  if (!list.length) return '<p class="note">No verified sentences yet.</p>';
-  return `<p class="tr">Tap a sentence to see every word's job and the tense.</p>` +
-    list.map(s => `
-      <div class="card" onclick="openSentence('${s.id}')">
-        <b>${s.en}</b>
-        <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span> ${verifyPill('s:' + s.id)}</div>
-      </div>`).join('');
-}
-
 // A sentence as word chips. Urdu flows right to left, so the container is rtl.
 // With onPick the chips are tappable; with showPos each shows its part of speech.
 function chipsHtml(tokens, { showPos = true, selected = -1, onPick = false } = {}) {
@@ -482,64 +470,183 @@ function chipsHtml(tokens, { showPos = true, selected = -1, onPick = false } = {
   }).join('') + `</div>`;
 }
 
-function sentenceDetail(s) {
-  const lang = s[grammar.lang];
-  const picked = lang.tokens[grammar.token];
-  const detail = picked
-    ? `<div class="card"><b>${picked[1]}</b> = ${picked[3]} ${posPill(picked[2])}
-         ${picked[4] ? `<p class="note">${picked[4]}</p>` : ''}</div>`
-    : `<p class="tr">Tap a word to see what it does.</p>`;
-  const draftNote = grammar.lang === 'pa' && !isVerified('s:' + s.id)
-    ? `<p class="note">Punjabi is a draft until family checks it.</p>` : '';
-
-  return `
-    <button class="btn grey" onclick="closeSentence()">← All sentences</button>
-    <div class="card">
-      ${chipsHtml(lang.tokens, { selected: grammar.token, onPick: true })}
-      <div class="tr">${lang.tr}</div>
-      <h3>${s.en}</h3>
-      <div>${typePill(s.type)} <span class="pill tense">${s.tense}</span> ${verifyPill('s:' + s.id)}</div>
-      <p class="note"><b>${s.type}:</b> ${s.typeWhy}</p>
-      <p class="note"><b>${s.tense}:</b> ${s.tenseWhy}</p>
-      ${draftNote}
-    </div>
-    ${detail}`;
+// Multiple choice on meaning. Random direction: read Urdu/Punjabi and pick the English,
+// or read the English and pick the Urdu/Punjabi. After answering, every word's job is shown.
+function nextMeaning() {
+  const pool = sentencePool();
+  const s = pick(pool);
+  const decoys = shuffle(pool.filter(x => x.id !== s.id && x.en !== s.en)).slice(0, 3);
+  const toEnglish = Math.random() < 0.5;
+  const options = shuffle([s, ...decoys]);
+  grammar.m = { s, toEnglish, options, correct: options.indexOf(s), answer: null };
+  grammar.token = null;
 }
 
-function openSentence(id) { grammar.id = id; grammar.token = null; showTab('grammar'); }
-function closeSentence()  { grammar.id = null; showTab('grammar'); }
+// Audio exists for Urdu only (Punjabi waits for recordings).
+const sentenceSpeak = s => grammar.lang === 'ur' ? speakBtn('s-' + s.id) : '';
+
+function meaningView() {
+  if (sentencePool().length < 2) return '<p class="note">Need at least 2 verified sentences.</p>';
+  if (!grammar.m) nextMeaning();
+  const m = grammar.m;
+  const lang = m.s[grammar.lang];
+  const done = m.answer !== null;
+
+  const options = m.options.map((o, i) => {
+    let style = 'grey';
+    if (done && i === m.correct) style = '';
+    else if (done && i === m.answer) style = 'red';
+    const label = m.toEnglish
+      ? o.en
+      : `<span class="ur" dir="rtl">${o[grammar.lang].text}</span><br><small>${o[grammar.lang].tr}</small>`;
+    return `<button class="btn ${style}" ${done ? 'disabled' : ''} onclick="answerMeaning(${i})">${label}</button>`;
+  }).join('');
+
+  const prompt = m.toEnglish
+    ? `<div class="ur" dir="rtl">${lang.text}</div><div class="tr">${lang.tr} ${sentenceSpeak(m.s)}</div>`
+    : `<h3>${m.s.en}</h3>`;
+
+  let breakdown = '';
+  if (done) {
+    const picked = lang.tokens[grammar.token];
+    const detail = picked
+      ? `<div class="card"><b>${picked[1]}</b> = ${picked[3]} ${posPill(picked[2])}
+           ${picked[4] ? `<p class="note">${picked[4]}</p>` : ''}</div>`
+      : `<p class="tr">Tap a word to see what it means.</p>`;
+    const draftNote = grammar.lang === 'pa' && !isVerified('s:' + m.s.id)
+      ? `<p class="note">Punjabi is a draft until family checks it.</p>` : '';
+    const ok = m.answer === m.correct;
+    breakdown = `
+      <div class="card ${ok ? 'right' : 'wrong'}">
+        <h3>${ok ? 'Correct! +5 XP' : 'Not quite'}</h3>
+        ${chipsHtml(lang.tokens, { selected: grammar.token, onPick: true })}
+        <div class="tr">${lang.tr} ${sentenceSpeak(m.s)}</div>
+        <p>${m.s.en}</p>
+        <div>${typePill(m.s.type)} <span class="pill tense">${m.s.tense}</span> ${verifyPill('s:' + m.s.id)}</div>
+        <p class="note"><b>${m.s.type}:</b> ${m.s.typeWhy}</p>
+        <p class="note"><b>${m.s.tense}:</b> ${m.s.tenseWhy}</p>
+        ${draftNote}
+      </div>
+      ${detail}
+      <button class="btn" onclick="nextMeaningQ()">Next</button>`;
+  }
+
+  return `
+    <p class="tr">Pick the meaning · ${state.quiz.right} right · ${state.quiz.wrong} wrong</p>
+    <div class="card">${prompt}</div>
+    ${options}${breakdown}`;
+}
+
+function answerMeaning(i) {
+  const m = grammar.m;
+  if (m.answer !== null) return;
+  m.answer = i;
+  const ok = i === m.correct;
+  if (ok) { state.quiz.right++; state.xp += 5; }
+  else { state.quiz.wrong++; buzz(40); }
+  save();
+  showTab('grammar');
+  if (ok) floatText('+5 XP');
+}
+
+function nextMeaningQ()   { grammar.m = null; showTab('grammar'); }
 function pickToken(i)     { grammar.token = i; showTab('grammar'); }
-function setLang(lang)    { grammar.lang = lang; grammar.token = null; grammar.q = null; showTab('grammar'); }
-function setMode(mode)    { grammar.mode = mode; grammar.q = null; showTab('grammar'); }
+function setLang(lang)    { grammar.lang = lang; grammar.token = null; grammar.q = null; grammar.m = null; showTab('grammar'); }
+function setMode(mode)    { grammar.mode = mode; grammar.q = null; grammar.m = null; showTab('grammar'); }
 
 // ---------- Grammar: quiz ----------
 
-// Make one random question about a random sentence: its type, its tense, or one word's part of speech.
+// Question marks would give the answer away, so they are hidden until a question is answered.
+const hideMarks = text => text.replace(/[?؟]/g, '');
+const distinct = (list, avoid) => [...new Set(list)].filter(x => x !== avoid);
+const wordOrder = tokens => tokens.map(t => t[1]).join(' ');
+
+// Each generator makes one kind of question about sentence s (tokens = its words in the chosen
+// language), or returns null when the data cannot support it. nextQuestion tries them in random order.
+const questionKinds = {
+  type: s => ({
+    prompt: 'Is this a statement, a question or a command?',
+    options: ['statement', 'question', 'command'], correct: s.type, why: s.typeWhy }),
+
+  tense: s => {
+    const options = shuffle([s.tense, ...shuffle(distinct(sentences.map(x => x.tense), s.tense)).slice(0, 3)]);
+    return { prompt: 'Which tense is this?', options, correct: s.tense, why: s.tenseWhy };
+  },
+
+  pos: (s, tokens) => {
+    const target = Math.floor(Math.random() * tokens.length);
+    const [, tr, pos, gloss, note] = tokens[target];
+    return { target, prompt: `What kind of word is "${tr}" (highlighted)?`,
+      options: shuffle([pos, ...shuffle(distinct(posList, pos)).slice(0, 3)]), correct: pos,
+      why: `${tr} = ${gloss}.${note ? ' ' + note : ''}` };
+  },
+
+  // What does one highlighted word mean?
+  word: (s, tokens) => {
+    const target = Math.floor(Math.random() * tokens.length);
+    const [, tr, , gloss] = tokens[target];
+    const others = distinct(sentencePool().flatMap(x => x[grammar.lang].tokens.map(t => t[3])), gloss);
+    if (others.length < 3) return null;
+    return { target, prompt: `What does "${tr}" (highlighted) mean?`,
+      options: shuffle([gloss, ...shuffle(others).slice(0, 3)]), correct: gloss, why: `${tr} = ${gloss}.` };
+  },
+
+  // Fill the blank: the English is given, pick the missing word.
+  blank: (s, tokens) => {
+    const target = Math.floor(Math.random() * tokens.length);
+    const [, tr, pos, gloss] = tokens[target];
+    const others = distinct(sentencePool().flatMap(x => x[grammar.lang].tokens
+      .filter(t => t[2] === pos).map(t => t[1])), tr);
+    if (others.length < 3) return null;
+    const line = tokens.map((t, i) => i === target ? '____' : t[1]).join(' ');
+    return { target, hideChips: true, line, prompt: `Which word fills the blank? (${s.en})`,
+      options: shuffle([tr, ...shuffle(others).slice(0, 3)]), correct: tr,
+      why: `${tr} = ${gloss}, a ${pos}.` };
+  },
+
+  // Which shuffled version of the sentence has the words in the right order?
+  order: (s, tokens) => {
+    const correct = wordOrder(tokens);
+    const wrong = new Set();
+    for (let tries = 0; tries < 20 && wrong.size < 3; tries++) {
+      const shuffled = wordOrder(shuffle(tokens));
+      if (shuffled !== correct) wrong.add(shuffled);
+    }
+    if (wrong.size < 3) return null;
+    return { hideChips: true, prompt: `Which is the right word order for "${s.en}"?`,
+      options: shuffle([correct, ...wrong]), correct,
+      why: 'Urdu and Punjabi put the verb at the end, and the helper (hoon, hai...) after it.' };
+  },
+
+  // Find the one word with a given job, e.g. "Which word is the verb?".
+  job: (s, tokens) => {
+    const count = pos => tokens.filter(t => t[2] === pos).length;
+    const unique = tokens.filter(t => count(t[2]) === 1);
+    if (!unique.length) return null;
+    const [, tr, pos, gloss] = pick(unique);
+    const others = distinct(tokens.filter(t => t[2] !== pos).map(t => t[1]), tr);
+    if (others.length < 2) return null;
+    return { prompt: `Which word is the ${pos}?`, options: shuffle([tr, ...shuffle(others).slice(0, 3)]),
+      correct: tr, why: `${tr} = ${gloss}, a ${pos}.` };
+  },
+
+  // Pick, from four sentences, the one that is a statement / question / command.
+  which: (s, tokens) => {
+    const line = x => x[grammar.lang].tr;
+    const others = distinct(sentencePool().filter(x => x.type !== s.type).map(line), line(s));
+    if (others.length < 3) return null;
+    return { hideChips: true, prompt: `Which of these is a ${s.type}?`,
+      options: shuffle([line(s), ...shuffle(others).slice(0, 3)]), correct: line(s), why: s.typeWhy };
+  },
+};
+
 function nextQuestion() {
   const s = pick(sentencePool());
   const tokens = s[grammar.lang].tokens;
-  const kind = pick(['type', 'tense', 'pos']);
-  const q = { s, kind, answer: null, target: -1 };
-  const decoys = (all, right) => shuffle(all.filter(x => x !== right)).slice(0, 3);
-
-  if (kind === 'type') {
-    Object.assign(q, {
-      prompt: 'Is this a statement, a question or a command?',
-      options: ['statement', 'question', 'command'], correct: s.type, why: s.typeWhy });
-  } else if (kind === 'tense') {
-    const allTenses = [...new Set(sentences.map(x => x.tense))];
-    Object.assign(q, {
-      prompt: 'Which tense is this?',
-      options: shuffle([s.tense, ...decoys(allTenses, s.tense)]), correct: s.tense, why: s.tenseWhy });
-  } else {
-    q.target = Math.floor(Math.random() * tokens.length);
-    const [, tr, pos, gloss, note] = tokens[q.target];
-    Object.assign(q, {
-      prompt: `What kind of word is "${tr}" (highlighted)?`,
-      options: shuffle([pos, ...decoys(posList, pos)]), correct: pos,
-      why: `${tr} = ${gloss}.${note ? ' ' + note : ''}` });
+  for (const kind of shuffle(Object.keys(questionKinds))) {
+    const q = questionKinds[kind](s, tokens);
+    if (q) { grammar.q = { s, kind, answer: null, target: -1, ...q }; return; }
   }
-  grammar.q = q;
 }
 
 function quizView() {
@@ -548,14 +655,13 @@ function quizView() {
   const q = grammar.q;
   const done = q.answer !== null;
   const lang = q.s[grammar.lang];
-  // Question marks would give the answer away, so hide them until it is answered.
-  const trLine = done ? lang.tr : lang.tr.replace(/[?؟]/g, '');
+  const showSentence = done || !q.hideChips;
 
   const options = q.options.map((opt, i) => {
     let style = 'grey';
     if (done && opt === q.correct) style = '';
     else if (done && i === q.answer) style = 'red';
-    return `<button class="btn ${style}" ${done ? 'disabled' : ''} onclick="answerQuiz(${i})">${opt}</button>`;
+    return `<button class="btn ${style}" ${done ? 'disabled' : ''} onclick="answerQuiz(${i})">${done ? opt : hideMarks(opt)}</button>`;
   }).join('');
 
   const ok = done && q.options[q.answer] === q.correct;
@@ -567,11 +673,15 @@ function quizView() {
        <button class="btn" onclick="nextQuiz()">Next</button>`
     : '';
 
+  // Fill-the-blank shows its own line with the gap; the other kinds show the sentence unless it gives the answer away.
+  const sentence = showSentence
+    ? `${chipsHtml(lang.tokens, { showPos: done, selected: q.target })}<div class="tr">${done ? lang.tr : hideMarks(lang.tr)}</div>`
+    : q.line ? `<div class="tr">${q.line}</div>` : '';
+
   return `
     <p class="tr">Quiz score: ${state.quiz.right} right · ${state.quiz.wrong} wrong</p>
     <div class="card">
-      ${chipsHtml(lang.tokens, { showPos: done, selected: q.target })}
-      <div class="tr">${trLine}</div>
+      ${sentence}
       <h3>${q.prompt}</h3>
     </div>
     ${options}${feedback}`;
@@ -607,7 +717,7 @@ function showTab(name) {
   lastStats = `${state.streak}|${state.xp}`;
 
   // Slide content in only when the screen changes, not on every tap within it.
-  const screen = name + (name === 'practice' ? session?.queue[0]?.id : '') + grammar.mode + grammar.id;
+  const screen = name + (name === 'practice' ? session?.queue[0]?.id : '') + grammar.mode;
   view.classList.toggle('enter', screen !== lastScreen);
   lastScreen = screen;
   tabs[name]();
