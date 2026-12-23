@@ -7,7 +7,7 @@ Needs a free Azure Speech resource. Set the key in your own terminal, never in c
 
     python3 tools/make_audio.py --sample              two sample files (both voices) to pick a voice
     python3 tools/make_audio.py --voice ur-PK-UzmaNeural [--limit N]   make missing files, skip existing
-Files: w-<word id>.mp3, e-<word id>-<n>.mp3 and s-<sentence id>.mp3. audio/index.json lists what exists (the app hides 🔊 for the rest).
+Files: w-<word id>.mp3, e-<word id>-<n>.mp3, s-<sentence id>.mp3 and v-<verb>-<pattern>-<subject>.mp3 (verb forms), g-<example id> (Guide rule examples) and p-<phrase id> (Guide phrases). audio/index.json lists what exists (the app hides 🔊 for the rest).
 """
 import argparse, json, os, sys, time
 from xml.sax.saxutils import escape
@@ -48,7 +48,12 @@ examples = json.load(open('data/examples.json', encoding='utf-8'))
 jobs = [(f"w-{w['id']}", w['ur']) for w in words]
 jobs += [(f"e-{w['id']}-{n}", e['ur']) for w in words for n, e in enumerate(examples.get(w['id'], []))]
 sentences = json.load(open('data/sentences.json', encoding='utf-8'))
+forms = json.load(open('data/verbs/forms.json', encoding='utf-8'))
 jobs += [(f"s-{x['id']}", x['ur']['text']) for x in sentences]
+jobs += [(f"v-{f['verb']}-{f['pattern']}-{f['subject']}", ' '.join(t[0] for t in f['tokens'])) for f in forms]
+guide = json.load(open('data/guide.json', encoding='utf-8'))
+jobs += [(f"g-{e['id']}", e['ur']) for t in guide['topics'] for s in t['sections'] for e in s.get('ex', [])]
+jobs += [(f"p-{p['id']}", p['ur']) for pl in guide['places'] for p in pl['phrases']]
 made = 0
 for name, text in jobs:
     path = f'{OUT}/{name}.mp3'

@@ -1,0 +1,502 @@
+{
+  "topics": [
+    {
+      "id": "order",
+      "title": "Word order & postpositions",
+      "blurb": "Where words go: verb last, little words after the noun.",
+      "sections": [
+        {
+          "h": "The basic order: Subject, Object, Verb",
+          "text": "English says 'I eat bread' (verb in the middle). Urdu and Punjabi say 'I bread eat': the verb goes LAST. Extra details go before the verb, usually in the order time, then place, then object.",
+          "ex": [
+            {"id": "sov1", "en": "I eat bread.", "ur": "میں روٹی کھاتا ہوں", "urTr": "main roti khaata hoon", "pa": "میں روٹی کھاندا آں", "paTr": "main roti khaanda aan"},
+            {"id": "sov2", "en": "Tomorrow I will go to the market.", "ur": "میں کل بازار جاؤں گا", "urTr": "main kal bazaar jaoon ga", "pa": "میں کل بازار جاواں گا", "paTr": "main kal bazaar jaavaan ga"}
+          ]
+        },
+        {
+          "h": "Postpositions: small words AFTER the noun",
+          "text": "English puts 'in', 'on', 'with' BEFORE the noun (in the house). Urdu and Punjabi put them AFTER (house in). That is why they are called postpositions.",
+          "table": {
+            "head": ["English", "Urdu", "Punjabi"],
+            "rows": [
+              ["in", "mein", "vich"],
+              ["on", "par", "ute / te"],
+              ["to (the receiver)", "ko", "noon"],
+              ["from", "se", "ton"],
+              ["with", "ke saath", "naal"],
+              ["for", "ke liye", "laee"],
+              ["near", "ke paas", "kol"],
+              ["under", "ke neeche", "de thalle"],
+              ["in front of", "ke saamne", "de saamne"]
+            ]
+          },
+          "ex": [
+            {"id": "pp1", "en": "The book is on the table.", "ur": "کتاب میز پر ہے", "urTr": "kitaab mez par hai", "pa": "کتاب میز اتے اے", "paTr": "kitaab mez ute ae"},
+            {"id": "pp2", "en": "I am going with my friend.", "ur": "میں اپنے دوست کے ساتھ جا رہا ہوں", "urTr": "main apne dost ke saath ja raha hoon", "pa": "میں اپنے دوست نال جا ریا آں", "paTr": "main apne dost naal ja reya aan"},
+            {"id": "pp3", "en": "Give it to Ali.", "ur": "علی کو دو", "urTr": "Ali ko do", "pa": "علی نوں دیو", "paTr": "Ali noon deyo"}
+          ]
+        },
+        {
+          "h": "Possession: ka / ki / ke (Punjabi da / di / de)",
+          "text": "'Ali's book' is said 'Ali of book'. The little word changes to match the THING owned, not the owner: ka for a masculine thing, ki for a feminine thing, ke for plural masculine things. Punjabi does the same with da / di / de.",
+          "ex": [
+            {"id": "pos1", "en": "Ali's book.", "ur": "علی کی کتاب", "urTr": "Ali ki kitaab", "pa": "علی دی کتاب", "paTr": "Ali di kitaab"},
+            {"id": "pos2", "en": "Ali's house.", "ur": "علی کا گھر", "urTr": "Ali ka ghar", "pa": "علی دا گھر", "paTr": "Ali da ghar"}
+          ]
+        },
+        {
+          "h": "'I have' is said 'near me there is'",
+          "text": "There is no word for 'have' for owning things. Say 'near me (is) a book': mere paas ... hai. Punjabi: mere kol ... ae.",
+          "ex": [
+            {"id": "have1", "en": "I have a book.", "ur": "میرے پاس کتاب ہے", "urTr": "mere paas kitaab hai", "pa": "میرے کول کتاب اے", "paTr": "mere kol kitaab ae"}
+          ]
+        },
+        {
+          "h": "Adjectives and the subject",
+          "text": "An adjective goes BEFORE its noun (big house), like English. The subject (I, you) is often dropped because the verb ending already tells you who is acting."
+        }
+      ]
+    },
+    {
+      "id": "tenses",
+      "title": "Verb endings by tense",
+      "blurb": "How to spot and build present, past, future and commands.",
+      "sections": [
+        {
+          "h": "Quick guide: spot the tense from the end of the sentence",
+          "text": "Look at the last 1-2 words. The ending is the clue.",
+          "table": {
+            "head": ["You see", "It means", "Example"],
+            "rows": [
+              ["stem + ta/ti/te + hai", "usual / habit (I eat)", "khaata hai"],
+              ["stem + raha/rahi/rahe + hai", "happening now (is eating)", "khaa raha hai"],
+              ["stem + a/i/e (+ nothing)", "finished (ate)", "khaaya"],
+              ["stem + raha/rahi + tha/thi", "was happening (was eating)", "khaa raha tha"],
+              ["stem + ta/ti + tha/thi", "used to (used to eat)", "khaata tha"],
+              ["... + ga / gi / ge", "will (future)", "khaayega"],
+              ["bare stem, -o, -iye (no hai)", "command", "khao"]
+            ]
+          }
+        },
+        {
+          "h": "The stem: remove -na",
+          "text": "Dictionary verbs end in -na (infinitive). Take off -na to get the stem, then add endings. khaa-na becomes khaa. kar-na becomes kar. ja-na becomes ja. A few are irregular, shown below."
+        },
+        {
+          "h": "To be: hoon / hai / ho / hain",
+          "text": "Used on its own ('I am') and as the helper word in most tenses.",
+          "table": {
+            "head": ["Who", "Urdu now", "Punjabi now", "Urdu was", "Punjabi was"],
+            "rows": [
+              ["main (I)", "hoon", "aan", "tha / thi", "si"],
+              ["tu (you, very casual)", "hai", "ein", "tha / thi", "si"],
+              ["tum (you)", "ho", "o", "the / thi", "si"],
+              ["aap (you, respectful)", "hain", "o", "the / thin", "san"],
+              ["woh / yeh (he, she, it)", "hai", "ae", "tha / thi", "si"],
+              ["hum (we)", "hain", "aan", "the / thin", "san"],
+              ["woh log (they)", "hain", "ne", "the / thin", "san"]
+            ]
+          }
+        },
+        {
+          "h": "Usual / habit: stem + ta, ti, te + hai",
+          "text": "The -ta / -ti / -te part matches the DOER (masculine, feminine, plural). The hoon / hai / ho / hain part matches the person. Example verb: khaana (to eat).",
+          "table": {
+            "head": ["Who", "Urdu", "Punjabi"],
+            "rows": [
+              ["main (man)", "khaata hoon", "khaanda aan"],
+              ["main (woman)", "khaati hoon", "khaandi aan"],
+              ["tum / tusi", "khaate ho", "khaande o"],
+              ["aap / tusi (respectful)", "khaate hain", "khaande o"],
+              ["woh (he)", "khaata hai", "khaanda ae"],
+              ["woh (she)", "khaati hai", "khaandi ae"],
+              ["hum / asin", "khaate hain", "khaande aan"],
+              ["woh log / oh", "khaate hain", "khaande ne"]
+            ]
+          },
+          "ex": [
+            {"id": "hab1", "en": "She drinks tea.", "ur": "وہ چائے پیتی ہے", "urTr": "woh chai peeti hai", "pa": "اوہ چاہ پیندی اے", "paTr": "oh chah peendi ae"}
+          ]
+        },
+        {
+          "h": "Happening now: stem + raha + hai",
+          "text": "This is the English '-ing'. raha (man), rahi (woman), rahe (plural / tum / aap). Punjabi: reya (man), rahi (woman), rahe (plural).",
+          "table": {
+            "head": ["Who", "Urdu", "Punjabi"],
+            "rows": [
+              ["main (man)", "khaa raha hoon", "khaa reya aan"],
+              ["main (woman)", "khaa rahi hoon", "khaa rahi aan"],
+              ["tum / tusi", "khaa rahe ho", "khaa rahe o"],
+              ["aap", "khaa rahe hain", "khaa rahe o"],
+              ["woh (he / she)", "khaa raha / rahi hai", "khaa reya / rahi ae"]
+            ]
+          },
+          "ex": [
+            {"id": "cont1", "en": "He is eating food.", "ur": "وہ کھانا کھا رہا ہے", "urTr": "woh khaana khaa raha hai", "pa": "اوہ کھانا کھا ریا اے", "paTr": "oh khaana khaa reya ae"}
+          ]
+        },
+        {
+          "h": "Finished (simple past): stem + a / i / e",
+          "text": "The ending matches the DOER for verbs like jaana and aana (gaya man, gayi woman, gaye plural). Some verbs are irregular, so learn them as pairs.",
+          "table": {
+            "head": ["Verb", "Urdu (man / woman)", "Punjabi (man / woman)"],
+            "rows": [
+              ["jaana (go)", "gaya / gayi", "gaya / gayi"],
+              ["aana (come)", "aaya / aayi", "aaya / aayi"],
+              ["khaana (eat)", "khaaya / khaayi", "khaada / khaadi"],
+              ["karna (do)", "kiya / ki", "kita / kiti"],
+              ["dekhna (see)", "dekha / dekhi", "vekhya / vekhi"],
+              ["peena (drink)", "piya / pi", "pita / piti"]
+            ]
+          },
+          "ex": [
+            {"id": "past1", "en": "I went home.", "ur": "میں گھر گیا", "urTr": "main ghar gaya", "pa": "میں گھر گیا", "paTr": "main ghar gaya"}
+          ]
+        },
+        {
+          "h": "The 'ne' rule (Urdu past tense)",
+          "text": "In Urdu, with verbs that act on something (eat, do, see), the doer gets 'ne' and the verb matches the THING, not the doer: main ne roti khaayi (roti is feminine, so khaayi). With go / come there is no ne, and the verb matches the doer. Punjabi usually drops ne: main roti khaadi.",
+          "ex": [
+            {"id": "ne1", "en": "I ate the roti.", "ur": "میں نے روٹی کھائی", "urTr": "main ne roti khaayi", "pa": "میں روٹی کھادی", "paTr": "main roti khaadi"}
+          ]
+        },
+        {
+          "h": "Was happening, and used to",
+          "text": "Take the 'now' pattern and swap hai for tha / thi (Punjabi: si). was happening: khaa raha tha. used to: khaata tha.",
+          "ex": [
+            {"id": "pastc1", "en": "I was eating.", "ur": "میں کھا رہا تھا", "urTr": "main khaa raha tha", "pa": "میں کھا ریا سی", "paTr": "main khaa reya si"},
+            {"id": "pasth1", "en": "I used to eat.", "ur": "میں کھاتا تھا", "urTr": "main khaata tha", "pa": "میں کھاندا سی", "paTr": "main khaanda si"}
+          ]
+        },
+        {
+          "h": "Future: stem + ending + ga / gi / ge",
+          "text": "Two parts: first a person ending on the stem, then ga (man) / gi (woman) / ge (plural, tum, aap).",
+          "table": {
+            "head": ["Who", "Urdu", "Punjabi"],
+            "rows": [
+              ["main", "khaoon ga / gi", "khaavaan ga / gi"],
+              ["tum / tusi", "khaoge / khaogi", "khaoge / khaogi"],
+              ["aap", "khaayenge / khaayengi", "khaoge / khaogi"],
+              ["woh (he / she)", "khaayega / khaayegi", "khaavega / khaavegi"],
+              ["hum / asin", "khaayenge", "khaavaange"]
+            ]
+          },
+          "ex": [
+            {"id": "fut1", "en": "I will eat.", "ur": "میں کھاؤں گا", "urTr": "main khaoon ga", "pa": "میں کھاواں گا", "paTr": "main khaavaan ga"},
+            {"id": "fut2", "en": "You will come.", "ur": "تم آؤ گے", "urTr": "tum aaoge", "pa": "تسی آؤ گے", "paTr": "tusi aaoge"}
+          ]
+        },
+        {
+          "h": "Commands: three levels of respect",
+          "text": "tu is for kids and very close friends, tum for peers, aap for elders and strangers. Commands have no 'hai' at the end.",
+          "table": {
+            "head": ["Verb", "tu (casual)", "tum", "aap (polite)", "Punjabi (tusi)"],
+            "rows": [
+              ["khaana (eat)", "kha", "khao", "khaaiye", "khao"],
+              ["karna (do)", "kar", "karo", "kijiye", "karo"],
+              ["jaana (go)", "ja", "jao", "jaaiye", "jao"],
+              ["peena (drink)", "pi", "piyo", "peejiye", "piyo"],
+              ["dena (give)", "de", "do", "deejiye", "deyo"],
+              ["lena (take)", "le", "lo", "leejiye", "lo"]
+            ]
+          },
+          "ex": [
+            {"id": "cmd1", "en": "Come here! (tum)", "ur": "یہاں آؤ", "urTr": "yahan aao", "pa": "ایتھے آؤ", "paTr": "ethe aao"},
+            {"id": "cmd2", "en": "Come here, please. (aap)", "ur": "یہاں آئیے", "urTr": "yahan aaiye", "pa": "ایتھے آؤ جی", "paTr": "ethe aao ji"}
+          ]
+        },
+        {
+          "h": "Saying no",
+          "text": "Put nahin (Punjabi: nai) before the verb group. For commands use mat (Punjabi: na) instead.",
+          "ex": [
+            {"id": "neg1", "en": "I do not go.", "ur": "میں نہیں جاتا", "urTr": "main nahin jaata", "pa": "میں نئیں جاندا", "paTr": "main nai jaanda"},
+            {"id": "neg2", "en": "Don't go!", "ur": "مت جاؤ", "urTr": "mat jao", "pa": "نہ جاؤ", "paTr": "na jao"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sentences",
+      "title": "Statements, questions & commands",
+      "blurb": "Tell the three kinds of sentence apart by their signal words.",
+      "sections": [
+        {
+          "h": "How to tell them apart",
+          "text": "Check the start and the end of the sentence.",
+          "table": {
+            "head": ["Kind", "Signal", "Looks like"],
+            "rows": [
+              ["Statement", "ends with hai / hoon / tha / ga", "woh ghar mein hai"],
+              ["Question", "starts with kya / has a question word", "kya woh ghar mein hai?"],
+              ["Command", "no hai, verb is a bare stem / -o / -iye", "ghar jao"]
+            ]
+          }
+        },
+        {
+          "h": "Yes / no questions: add kya (Punjabi: ki)",
+          "text": "Put kya at the start of a statement. You can also leave kya out and just raise your voice at the end.",
+          "ex": [
+            {"id": "q1", "en": "Are you coming?", "ur": "کیا تم آ رہے ہو؟", "urTr": "kya tum aa rahe ho?", "pa": "کی تسی آ رہے او؟", "paTr": "ki tusi aa rahe o?"}
+          ]
+        },
+        {
+          "h": "Question words",
+          "text": "Careful: kya at the start means 'is it true that...', but kya inside a sentence means 'what'.",
+          "table": {
+            "head": ["English", "Urdu", "Punjabi"],
+            "rows": [
+              ["what", "kya", "ki"],
+              ["who", "kaun", "kaun"],
+              ["where", "kahan", "kithe"],
+              ["when", "kab", "kadon"],
+              ["why", "kyun", "kyon"],
+              ["how", "kaise", "kiven"],
+              ["how much / many", "kitna", "kinna"],
+              ["which", "kaun sa", "kehra"]
+            ]
+          }
+        },
+        {
+          "h": "Where the question word goes",
+          "text": "Not at the front like English. It sits where the answer would sit, usually just before the verb: 'you where going are?'",
+          "ex": [
+            {"id": "q2", "en": "Where are you going?", "ur": "آپ کہاں جا رہے ہیں؟", "urTr": "aap kahan ja rahe hain?", "pa": "تسی کتھے جا رہے او؟", "paTr": "tusi kithe ja rahe o?"},
+            {"id": "q3", "en": "Why are you laughing?", "ur": "تم کیوں ہنس رہے ہو؟", "urTr": "tum kyun hans rahe ho?", "pa": "تسی کیوں ہس رہے او؟", "paTr": "tusi kyon has rahe o?"}
+          ]
+        },
+        {
+          "h": "Commands",
+          "text": "No subject, no hai, and often the verb is the first or only word. 'Please' is added with zara or ji. The ending shows the respect level (see Verb endings).",
+          "ex": [
+            {"id": "c1", "en": "Sit down! (tum)", "ur": "بیٹھو", "urTr": "baitho", "pa": "بیٹھو", "paTr": "baitho"},
+            {"id": "c2", "en": "Please give me water.", "ur": "ذرا پانی دیجیے", "urTr": "zara paani dijiye", "pa": "ذرا پانی دیو", "paTr": "zara paani deyo"}
+          ]
+        },
+        {
+          "h": "Statements",
+          "text": "Everything else: a plain fact, ending in hai / hoon / ho / hain, tha, or a -ga form.",
+          "ex": [
+            {"id": "st1", "en": "The food is hot.", "ur": "کھانا گرم ہے", "urTr": "khaana garam hai", "pa": "کھانا گرم اے", "paTr": "khaana garam ae"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nouns",
+      "title": "Nouns, adjectives & pronouns",
+      "blurb": "Gender, plurals, you / tu / tum / aap, and 'to me' patterns.",
+      "sections": [
+        {
+          "h": "Gender: every noun is masculine or feminine",
+          "text": "Rule of thumb: nouns ending in -a are usually masculine (larka, kamra), nouns ending in -i are usually feminine (larki, kursi). Exceptions you must learn: paani, aadmi (masculine); kitaab, roti, raat (feminine). Gender decides the verb ending, adjective ending and ka / ki / ke."
+        },
+        {
+          "h": "Plurals",
+          "text": "Masculine -a becomes -e. Feminine -i becomes -iyan. Other masculine nouns do not change. Other feminine nouns add -en (Punjabi -aan).",
+          "table": {
+            "head": ["English", "Urdu", "Punjabi"],
+            "rows": [
+              ["boy(s)", "larka → larke", "munda → munde"],
+              ["girl(s)", "larki → larkiyan", "kuri → kuriyan"],
+              ["house(s)", "ghar → ghar", "ghar → ghar"],
+              ["book(s)", "kitaab → kitaaben", "kitaab → kitaabaan"],
+              ["room(s)", "kamra → kamre", "kamra → kamre"]
+            ]
+          }
+        },
+        {
+          "h": "Adjectives change to match the noun",
+          "text": "Adjectives ending in -a change like nouns: acha (m), achi (f), ache (plural). Adjectives that do not end in -a never change.",
+          "ex": [
+            {"id": "adj1", "en": "A good boy.", "ur": "اچھا لڑکا", "urTr": "acha larka", "pa": "چنگا منڈا", "paTr": "changa munda"},
+            {"id": "adj2", "en": "A good girl.", "ur": "اچھی لڑکی", "urTr": "achi larki", "pa": "چنگی کڑی", "paTr": "changi kuri"},
+            {"id": "adj3", "en": "Good boys.", "ur": "اچھے لڑکے", "urTr": "ache larke", "pa": "چنگے منڈے", "paTr": "change munde"}
+          ]
+        },
+        {
+          "h": "Pronouns",
+          "text": "Punjabi tusi covers both tum and aap, so you only choose respect level with the verb ending in Urdu.",
+          "table": {
+            "head": ["English", "Urdu", "Punjabi"],
+            "rows": [
+              ["I", "main", "main"],
+              ["we", "hum", "asin"],
+              ["you (very casual)", "tu", "toon"],
+              ["you (casual)", "tum", "tusi"],
+              ["you (respectful)", "aap", "tusi"],
+              ["he / she / this", "yeh", "eh"],
+              ["he / she / that", "woh", "oh"],
+              ["they", "woh log", "oh"]
+            ]
+          }
+        },
+        {
+          "h": "Tu, tum, aap: three ways to say 'you'",
+          "text": "The verb changes with the pronoun. Use aap for elders and strangers. Use tum with peers. Tu is only for kids and very close friends.",
+          "ex": [
+            {"id": "you1", "en": "Where are you going? (tu)", "ur": "تو کہاں جا رہا ہے؟", "urTr": "tu kahan ja raha hai?", "pa": "توں کتھے جا ریا ایں؟", "paTr": "toon kithe ja reya ein?"},
+            {"id": "you2", "en": "Where are you going? (tum)", "ur": "تم کہاں جا رہے ہو؟", "urTr": "tum kahan ja rahe ho?", "pa": "تسی کتھے جا رہے او؟", "paTr": "tusi kithe ja rahe o?"},
+            {"id": "you3", "en": "Where are you going? (aap)", "ur": "آپ کہاں جا رہے ہیں؟", "urTr": "aap kahan ja rahe hain?", "pa": "تسی کتھے جا رہے او؟", "paTr": "tusi kithe ja rahe o?"}
+          ]
+        },
+        {
+          "h": "Mine, yours, ours",
+          "text": "These agree with the thing owned, like ka / ki / ke.",
+          "table": {
+            "head": ["English", "Urdu", "Punjabi"],
+            "rows": [
+              ["my", "mera / meri / mere", "mera / meri / mere"],
+              ["your (tum)", "tumhara / tumhari / tumhare", "tuhaada / tuhaadi / tuhaade"],
+              ["our", "hamara / hamari / hamare", "saada / saadi / saade"]
+            ]
+          },
+          "ex": [
+            {"id": "my1", "en": "This is my house.", "ur": "یہ میرا گھر ہے", "urTr": "yeh mera ghar hai", "pa": "ایہہ میرا گھر اے", "paTr": "eh mera ghar ae"}
+          ]
+        },
+        {
+          "h": "'To me' patterns: needs, likes, feelings",
+          "text": "Needs and likes are things that happen TO you. The person gets ko (Punjabi: noon), and the thing is the subject: 'to me water (is) needed'.",
+          "ex": [
+            {"id": "need1", "en": "I need water.", "ur": "مجھے پانی چاہیے", "urTr": "mujhe paani chahiye", "pa": "مینوں پانی چاہیدا اے", "paTr": "mainu paani chahida ae"},
+            {"id": "like1", "en": "I like tea.", "ur": "مجھے چائے پسند ہے", "urTr": "mujhe chai pasand hai", "pa": "مینوں چاہ پسند اے", "paTr": "mainu chah pasand ae"}
+          ]
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "greetings",
+      "title": "Greetings & manners",
+      "phrases": [
+        {"id": "gr1", "en": "Peace be upon you.", "ur": "السلام علیکم", "urTr": "assalam-o-alaikum", "pa": "السلام علیکم", "paTr": "assalam-o-alaikum"},
+        {"id": "gr2", "en": "And peace be upon you (reply).", "ur": "وعلیکم السلام", "urTr": "walaikum assalam", "pa": "وعلیکم السلام", "paTr": "walaikum assalam"},
+        {"id": "gr3", "en": "How are you?", "ur": "آپ کیسے ہیں؟", "urTr": "aap kaise hain?", "pa": "تسی کیویں او؟", "paTr": "tusi kiven o?"},
+        {"id": "gr4", "en": "I am fine, thank God.", "ur": "میں ٹھیک ہوں، الحمدللہ", "urTr": "main theek hoon, alhamdulillah", "pa": "میں ٹھیک آں، الحمدللہ", "paTr": "main theek aan, alhamdulillah"},
+        {"id": "gr5", "en": "What is your name?", "ur": "آپ کا نام کیا ہے؟", "urTr": "aap ka naam kya hai?", "pa": "تہاڈا ناں کی اے؟", "paTr": "tuhaada naan ki ae?"},
+        {"id": "gr6", "en": "My name is Ali.", "ur": "میرا نام علی ہے", "urTr": "mera naam Ali hai", "pa": "میرا ناں علی اے", "paTr": "mera naan Ali ae"},
+        {"id": "gr7", "en": "Thank you.", "ur": "شکریہ", "urTr": "shukriya", "pa": "شکریہ", "paTr": "shukriya"},
+        {"id": "gr8", "en": "Excuse me / sorry.", "ur": "معاف کیجیے", "urTr": "maaf kijiye", "pa": "معاف کرو", "paTr": "maaf karo"},
+        {"id": "gr9", "en": "Welcome.", "ur": "خوش آمدید", "urTr": "khush aamdeed", "pa": "جی آیاں نوں", "paTr": "ji aayan noon"},
+        {"id": "gr10", "en": "I do not understand.", "ur": "مجھے سمجھ نہیں آئی", "urTr": "mujhe samajh nahin aayi", "pa": "مینوں سمجھ نئیں آئی", "paTr": "mainu samajh nai aayi"},
+        {"id": "gr11", "en": "Please say it again.", "ur": "دوبارہ کہیے", "urTr": "dobara kahiye", "pa": "فیر آکھو", "paTr": "fer aakho"},
+        {"id": "gr12", "en": "Goodbye (God protect you).", "ur": "اللہ حافظ", "urTr": "Allah hafiz", "pa": "اللہ حافظ", "paTr": "Allah hafiz"}
+      ]
+    },
+    {
+      "id": "household",
+      "title": "Household",
+      "phrases": [
+        {"id": "hh1", "en": "Come inside.", "ur": "اندر آئیے", "urTr": "andar aaiye", "pa": "اندر آ جاؤ", "paTr": "andar aa jao"},
+        {"id": "hh2", "en": "Sit down.", "ur": "بیٹھیے", "urTr": "baithiye", "pa": "بیٹھو", "paTr": "baitho"},
+        {"id": "hh3", "en": "Open the door.", "ur": "دروازہ کھولیے", "urTr": "darwaza kholiye", "pa": "بوہا کھولو", "paTr": "boha kholo"},
+        {"id": "hh4", "en": "Close the door.", "ur": "دروازہ بند کیجیے", "urTr": "darwaza band kijiye", "pa": "بوہا بند کرو", "paTr": "boha band karo"},
+        {"id": "hh5", "en": "Turn on the light.", "ur": "بتی جلاؤ", "urTr": "batti jalao", "pa": "بتی بال دیو", "paTr": "batti baal deyo"},
+        {"id": "hh6", "en": "Turn off the light.", "ur": "بتی بجھاؤ", "urTr": "batti bujhao", "pa": "بتی بجھا دیو", "paTr": "batti bujha deyo"},
+        {"id": "hh7", "en": "Is anyone home?", "ur": "گھر میں کوئی ہے؟", "urTr": "ghar mein koi hai?", "pa": "گھر وچ کوئی اے؟", "paTr": "ghar vich koi ae?"},
+        {"id": "hh8", "en": "Where is Mom?", "ur": "امی کہاں ہیں؟", "urTr": "ammi kahan hain?", "pa": "امی کتھے نیں؟", "paTr": "ammi kithe ne?"},
+        {"id": "hh9", "en": "Dinner is ready.", "ur": "کھانا تیار ہے", "urTr": "khaana taiyaar hai", "pa": "کھانا تیار اے", "paTr": "khaana taiyaar ae"},
+        {"id": "hh10", "en": "Wake up.", "ur": "اٹھو", "urTr": "utho", "pa": "اٹھو", "paTr": "utho"},
+        {"id": "hh11", "en": "Go to sleep.", "ur": "سو جاؤ", "urTr": "so jao", "pa": "سو جاؤ", "paTr": "so jao"},
+        {"id": "hh12", "en": "Clean the room.", "ur": "کمرہ صاف کرو", "urTr": "kamra saaf karo", "pa": "کمرہ صاف کرو", "paTr": "kamra saaf karo"}
+      ]
+    },
+    {
+      "id": "kitchen",
+      "title": "Kitchen",
+      "phrases": [
+        {"id": "ki1", "en": "I am cooking.", "ur": "میں کھانا پکا رہا ہوں", "urTr": "main khaana paka raha hoon", "pa": "میں کھانا پکا ریا آں", "paTr": "main khaana paka reya aan"},
+        {"id": "ki2", "en": "Add salt.", "ur": "نمک ڈالو", "urTr": "namak daalo", "pa": "لون پاؤ", "paTr": "lon paao"},
+        {"id": "ki3", "en": "There is not enough salt.", "ur": "نمک کم ہے", "urTr": "namak kam hai", "pa": "لون گھٹ اے", "paTr": "lon ghat ae"},
+        {"id": "ki4", "en": "It is too spicy.", "ur": "بہت تیز ہے", "urTr": "bohat tez hai", "pa": "بہت تیز اے", "paTr": "bohat tez ae"},
+        {"id": "ki5", "en": "Make tea.", "ur": "چائے بناؤ", "urTr": "chai banao", "pa": "چاہ بناؤ", "paTr": "chah banao"},
+        {"id": "ki6", "en": "The milk is boiling.", "ur": "دودھ ابل رہا ہے", "urTr": "doodh ubal raha hai", "pa": "دُدھ ابل ریا اے", "paTr": "dudh ubal reya ae"},
+        {"id": "ki7", "en": "Give me a glass of water.", "ur": "مجھے ایک گلاس پانی دیجیے", "urTr": "mujhe ek glass paani dijiye", "pa": "مینوں اک گلاس پانی دیو", "paTr": "mainu ik glass paani deyo"},
+        {"id": "ki8", "en": "Wash the dishes.", "ur": "برتن دھو لو", "urTr": "bartan dho lo", "pa": "بھانڈے دھو لو", "paTr": "bhaande dho lo"},
+        {"id": "ki9", "en": "Where is the spoon?", "ur": "چمچ کہاں ہے؟", "urTr": "chamach kahan hai?", "pa": "چمچہ کتھے اے؟", "paTr": "chamcha kithe ae?"},
+        {"id": "ki10", "en": "Turn off the stove.", "ur": "چولہا بند کر دو", "urTr": "choolha band kar do", "pa": "چُلھا بند کر دیو", "paTr": "chulha band kar deyo"},
+        {"id": "ki11", "en": "The food is hot.", "ur": "کھانا گرم ہے", "urTr": "khaana garam hai", "pa": "کھانا گرم اے", "paTr": "khaana garam ae"}
+      ]
+    },
+    {
+      "id": "market",
+      "title": "Market",
+      "phrases": [
+        {"id": "mk1", "en": "How much is this?", "ur": "یہ کتنے کا ہے؟", "urTr": "yeh kitne ka hai?", "pa": "ایہہ کنے دا اے؟", "paTr": "eh kinne da ae?"},
+        {"id": "mk2", "en": "That is too expensive.", "ur": "یہ بہت مہنگا ہے", "urTr": "yeh bohat mehnga hai", "pa": "ایہہ بہت مہنگا اے", "paTr": "eh bohat mehnga ae"},
+        {"id": "mk3", "en": "Make it a little cheaper.", "ur": "کچھ کم کیجیے", "urTr": "kuch kam kijiye", "pa": "کجھ گھٹ کرو", "paTr": "kujh ghat karo"},
+        {"id": "mk4", "en": "What is your last price?", "ur": "آخری قیمت کیا ہے؟", "urTr": "aakhri qeemat kya hai?", "pa": "آخری ریٹ کی اے؟", "paTr": "aakhri rate ki ae?"},
+        {"id": "mk5", "en": "I will take this one.", "ur": "میں یہ لوں گا", "urTr": "main yeh loon ga", "pa": "میں ایہہ لواں گا", "paTr": "main eh lavaan ga"},
+        {"id": "mk6", "en": "Show me another one.", "ur": "دوسرا دکھائیے", "urTr": "doosra dikhaiye", "pa": "دوجا وکھاؤ", "paTr": "dooja vikhao"},
+        {"id": "mk7", "en": "Do you have change?", "ur": "کھلے پیسے ہیں؟", "urTr": "khule paise hain?", "pa": "کھلے پیسے نیں؟", "paTr": "khule paise ne?"},
+        {"id": "mk8", "en": "One kilo of apples, please.", "ur": "ایک کلو سیب دیجیے", "urTr": "ek kilo seb dijiye", "pa": "اک کلو سیب دیو", "paTr": "ik kilo seb deyo"},
+        {"id": "mk9", "en": "Is this fresh?", "ur": "یہ تازہ ہے؟", "urTr": "yeh taaza hai?", "pa": "ایہہ تازہ اے؟", "paTr": "eh taaza ae?"},
+        {"id": "mk10", "en": "Put it in a bag.", "ur": "اسے تھیلے میں ڈال دیجیے", "urTr": "ise thaile mein daal dijiye", "pa": "اینوں تھیلے وچ پا دیو", "paTr": "einoon thaile vich pa deyo"},
+        {"id": "mk11", "en": "I do not need it.", "ur": "مجھے نہیں چاہیے", "urTr": "mujhe nahin chahiye", "pa": "مینوں نئیں چاہیدا", "paTr": "mainu nai chahida"}
+      ]
+    },
+    {
+      "id": "restaurant",
+      "title": "Restaurant",
+      "phrases": [
+        {"id": "re1", "en": "A table for four, please.", "ur": "چار لوگوں کے لیے میز چاہیے", "urTr": "chaar logon ke liye mez chahiye", "pa": "چار بندیاں لئی میز چاہیدی اے", "paTr": "chaar bandiyan laee mez chahidi ae"},
+        {"id": "re2", "en": "The menu, please.", "ur": "مینو دیجیے", "urTr": "menu dijiye", "pa": "مینو دیو", "paTr": "menu deyo"},
+        {"id": "re3", "en": "What is good here?", "ur": "یہاں کیا اچھا ہے؟", "urTr": "yahan kya acha hai?", "pa": "ایتھے کی چنگا اے؟", "paTr": "ethe ki changa ae?"},
+        {"id": "re4", "en": "Water, please.", "ur": "پانی دیجیے", "urTr": "paani dijiye", "pa": "پانی دیو", "paTr": "paani deyo"},
+        {"id": "re5", "en": "Make it less spicy.", "ur": "مرچ کم رکھیے", "urTr": "mirch kam rakhiye", "pa": "مرچ گھٹ رکھو", "paTr": "mirch ghat rakho"},
+        {"id": "re6", "en": "More roti, please.", "ur": "اور روٹی دیجیے", "urTr": "aur roti dijiye", "pa": "ہور روٹی دیو", "paTr": "hor roti deyo"},
+        {"id": "re7", "en": "It is delicious.", "ur": "بہت مزے دار ہے", "urTr": "bohat mazedaar hai", "pa": "بہت سوادی اے", "paTr": "bohat swaadi ae"},
+        {"id": "re8", "en": "I am full.", "ur": "میرا پیٹ بھر گیا", "urTr": "mera pait bhar gaya", "pa": "میرا ڈھڈ بھر گیا", "paTr": "mera dhidd bhar gaya"},
+        {"id": "re9", "en": "Bring the bill, please.", "ur": "بل لائیے", "urTr": "bill laaiye", "pa": "بل لیاؤ", "paTr": "bill liyao"},
+        {"id": "re10", "en": "I want to take it with me.", "ur": "ساتھ لے جانا ہے", "urTr": "saath le jaana hai", "pa": "نال لے جانا اے", "paTr": "naal le jaana ae"}
+      ]
+    },
+    {
+      "id": "travel",
+      "title": "Getting around",
+      "phrases": [
+        {"id": "tr1", "en": "Where is the bus stop?", "ur": "بس اسٹاپ کہاں ہے؟", "urTr": "bus stop kahan hai?", "pa": "بس اسٹاپ کتھے اے؟", "paTr": "bus stop kithe ae?"},
+        {"id": "tr2", "en": "How do I get there?", "ur": "وہاں کیسے جاؤں؟", "urTr": "wahan kaise jaoon?", "pa": "اوتھے کیویں جاواں؟", "paTr": "othe kiven jaavaan?"},
+        {"id": "tr3", "en": "Go straight.", "ur": "سیدھا جائیے", "urTr": "seedha jaaiye", "pa": "سدھا جاؤ", "paTr": "sidha jao"},
+        {"id": "tr4", "en": "Turn left.", "ur": "بائیں مڑیے", "urTr": "baayen mudiye", "pa": "کھبے مڑو", "paTr": "khabbe muro"},
+        {"id": "tr5", "en": "Turn right.", "ur": "دائیں مڑیے", "urTr": "daayen mudiye", "pa": "سجے مڑو", "paTr": "sajje muro"},
+        {"id": "tr6", "en": "It is near.", "ur": "قریب ہے", "urTr": "qareeb hai", "pa": "نیڑے اے", "paTr": "nere ae"},
+        {"id": "tr7", "en": "It is far.", "ur": "دور ہے", "urTr": "door hai", "pa": "دور اے", "paTr": "door ae"},
+        {"id": "tr8", "en": "Stop here.", "ur": "یہاں روک دیجیے", "urTr": "yahan rok dijiye", "pa": "ایتھے روک دیو", "paTr": "ethe rok deyo"},
+        {"id": "tr9", "en": "How much is the fare?", "ur": "کرایہ کتنا ہے؟", "urTr": "kiraya kitna hai?", "pa": "کرایہ کنا اے؟", "paTr": "kiraya kinna ae?"},
+        {"id": "tr10", "en": "I am lost.", "ur": "میں راستہ بھول گیا ہوں", "urTr": "main rasta bhool gaya hoon", "pa": "میں راہ بھل گیا آں", "paTr": "main raah bhul gaya aan"},
+        {"id": "tr11", "en": "What time is the train?", "ur": "ٹرین کس وقت ہے؟", "urTr": "train kis waqt hai?", "pa": "ٹرین کس ویلے اے؟", "paTr": "train kis vele ae?"}
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health",
+      "phrases": [
+        {"id": "he1", "en": "I am not feeling well.", "ur": "میری طبیعت ٹھیک نہیں ہے", "urTr": "meri tabiyat theek nahin hai", "pa": "میری طبیعت ٹھیک نئیں اے", "paTr": "meri tabiyat theek nai ae"},
+        {"id": "he2", "en": "I have a headache.", "ur": "میرے سر میں درد ہے", "urTr": "mere sar mein dard hai", "pa": "میرے سر وچ درد اے", "paTr": "mere sar vich dard ae"},
+        {"id": "he3", "en": "I have a stomach ache.", "ur": "میرے پیٹ میں درد ہے", "urTr": "mere pait mein dard hai", "pa": "میرے ڈھڈ وچ درد اے", "paTr": "mere dhidd vich dard ae"},
+        {"id": "he4", "en": "I have a fever.", "ur": "مجھے بخار ہے", "urTr": "mujhe bukhaar hai", "pa": "مینوں بخار اے", "paTr": "mainu bukhaar ae"},
+        {"id": "he5", "en": "I need a doctor.", "ur": "مجھے ڈاکٹر چاہیے", "urTr": "mujhe doctor chahiye", "pa": "مینوں ڈاکٹر چاہیدا اے", "paTr": "mainu doctor chahida ae"},
+        {"id": "he6", "en": "Where is the pharmacy?", "ur": "میڈیکل اسٹور کہاں ہے؟", "urTr": "medical store kahan hai?", "pa": "میڈیکل اسٹور کتھے اے؟", "paTr": "medical store kithe ae?"},
+        {"id": "he7", "en": "Take this medicine twice a day.", "ur": "یہ دوا دن میں دو بار لیں", "urTr": "yeh dawa din mein do baar len", "pa": "ایہہ دوائی دن وچ دو واری کھاؤ", "paTr": "eh dawaai din vich do vaari khao"},
+        {"id": "he8", "en": "Take some rest.", "ur": "آرام کرو", "urTr": "aaraam karo", "pa": "آرام کرو", "paTr": "aaraam karo"},
+        {"id": "he9", "en": "May God heal you.", "ur": "اللہ شفا دے", "urTr": "Allah shifa de", "pa": "اللہ شفا دیوے", "paTr": "Allah shifa deve"}
+      ]
+    },
+    {
+      "id": "family",
+      "title": "Family & visiting",
+      "phrases": [
+        {"id": "fa1", "en": "Who is this?", "ur": "یہ کون ہے؟", "urTr": "yeh kaun hai?", "pa": "ایہہ کون اے؟", "paTr": "eh kaun ae?"},
+        {"id": "fa2", "en": "This is my mother.", "ur": "یہ میری امی ہیں", "urTr": "yeh meri ammi hain", "pa": "ایہہ میری امی نیں", "paTr": "eh meri ammi ne"},
+        {"id": "fa3", "en": "How is everyone at home?", "ur": "گھر میں سب کیسے ہیں؟", "urTr": "ghar mein sab kaise hain?", "pa": "گھر وچ سب کیویں نیں؟", "paTr": "ghar vich sab kiven ne?"},
+        {"id": "fa4", "en": "Please come to our house.", "ur": "ہمارے گھر آئیے", "urTr": "hamare ghar aaiye", "pa": "ساڈے گھر آؤ", "paTr": "saade ghar aao"},
+        {"id": "fa5", "en": "Have some tea.", "ur": "چائے پیجیے", "urTr": "chai peejiye", "pa": "چاہ پیو", "paTr": "chah peyo"},
+        {"id": "fa6", "en": "I missed you.", "ur": "مجھے آپ کی یاد آئی", "urTr": "mujhe aap ki yaad aayi", "pa": "مینوں تہاڈی یاد آئی", "paTr": "mainu tuhaadi yaad aayi"},
+        {"id": "fa7", "en": "Congratulations.", "ur": "مبارک ہو", "urTr": "mubarak ho", "pa": "مبارک ہووے", "paTr": "mubarak hove"},
+        {"id": "fa8", "en": "Give everyone my greetings.", "ur": "سب کو میرا سلام کہیے", "urTr": "sab ko mera salaam kahiye", "pa": "سب نوں میرا سلام آکھو", "paTr": "sab noon mera salaam aakho"}
+      ]
+    }
+  ]
+}

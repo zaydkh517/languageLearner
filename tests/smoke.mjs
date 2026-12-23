@@ -9,7 +9,8 @@ import { join } from 'node:path';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const readVerbs = f => JSON.parse(readFileSync(new URL(`../data/verbs/${f}.json`, import.meta.url)));
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
-const words = read('words'), examples = read('examples'), sentences = read('sentences');
+const words = read('words'), examples = read('examples'), sentences = read('sentences'), guide = read('guide');
+const guideItems = [...guide.topics.flatMap(t => t.sections.flatMap(s => s.ex || [])), ...guide.places.flatMap(p => p.phrases)];
 const freePort = () => new Promise(r => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -97,6 +98,30 @@ try {
   check('practice tab renders', (await run("document.querySelector('#view').innerText")).length > 20);
   await run("showTab('learn')");
   check('learn tab renders', (await run("document.querySelector('#view').innerText")).length > 20);
+  // Guide tab: data is complete, topics open, phrases filter by place and search.
+  const ids = guideItems.map(x => x.id);
+  check('guide ids are unique and safe', new Set(ids).size === ids.length && ids.every(i => /^[a-z0-9]+$/.test(i)));
+  check('guide items have every field', guideItems.every(x => ['en', 'ur', 'urTr', 'pa', 'paTr'].every(k => x[k]?.trim())));
+  await run("showTab('guide')");
+  check('guide lists every topic', await run("document.querySelectorAll('#view .card[onclick]').length") === guide.topics.length);
+  await run(`openGuideTopic('${guide.topics[0].id}')`);
+  check('guide topic shows its sections', await run("document.querySelectorAll('#view details').length") === guide.topics[0].sections.length);
+  await run("setGuidePart('phrases')");
+  const total = guide.places.reduce((n, p) => n + p.phrases.length, 0);
+  check('guide phrases show all places', await run("document.querySelectorAll('#guide-list .example').length") === total);
+  await run(`setGuidePlace('${guide.places[1].id}')`);
+  check('guide place filter works', await run("document.querySelectorAll('#guide-list .example').length") === guide.places[1].phrases.length);
+  await run("setGuidePlace('all'); searchGuide('zzzz')");
+  check('guide search with no match says so', (await run("document.querySelector('#guide-list').innerText")).includes('No phrases match'));
+  await run("searchGuide('')");
+
+  // A hostile backup/cloud row must come out as plain numbers, known ids and no extra fields.
+  const evil = await run(`(() => { const s = sanitizeState({ cards: { [words[0].id]: { box: '<img src=x onerror=1>', due: '9e999', right: {}, wrong: '5', miss: 'x' }, '<script>': { box: 1 } },
+    xp: '<b>', profile: { name: '<img src=x onerror=alert(1)>' }, __proto__: { polluted: 1 }, evil: '<script>' }); return JSON.stringify(s); })()`);
+  check('sanitizeState drops unknown ids and fields and coerces values', !evil.includes('<script>') && !evil.includes('evil') && !evil.includes('onerror=1') && JSON.parse(evil).cards[Object.keys(JSON.parse(evil).cards)[0]].wrong === 5, evil);
+  check('sanitizeState rejects data with no cards', await run("(() => { try { sanitizeState({}); return false; } catch { return true; } })()"));
+  check('sanitizeState does not pollute Object.prototype', await run("({}).polluted === undefined"));
+
   await run("showTab('profile')");
   check('profile tab renders', (await run("document.querySelector('#view').innerText")).includes('Verified'));
 
@@ -105,7 +130,8 @@ try {
   await run('toggleVerifiedOnly()');
 
   await load('review.html');
-  const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length + readVerbs('forms').length;
+  const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length + readVerbs('forms').length
+    - JSON.parse(readFileSync(new URL('../data/verified.json', import.meta.url))).approved.length; // approved items are skipped
   check('review page queues every word, example, sentence and verb form', await run('items.length') === need, `${await run('items.length')} vs ${need}`);
 
   check('no send-so-far button before any answer', !(await run("document.body.innerText")).includes('done so far'));

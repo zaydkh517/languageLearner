@@ -312,6 +312,7 @@ var Verbs = (() => {
     ${progressHtml(p)}`;
   }
   var select = (onchange, opts) => `<select onchange="${onchange}">${opts.map(([v, l, on]) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  var say = (q2) => host.speakBtn(`v-${q2.verb}-${q2.pattern}-${q2.subject}`);
   function questionHtml(q2) {
     const done = q2.answer !== null;
     const showsUrdu = q2.mode !== "identify";
@@ -332,13 +333,13 @@ var Verbs = (() => {
         <h3>${ok ? "Correct! +5 XP" : "Not quite"}</h3>
         ${host.chipsHtml(q2.tokens)}
         <p><b>${esc(pattern.name)}</b> (${[pattern.tense, pattern.aspect, pattern.mood].filter(Boolean).join(" \xB7 ")}): ${esc(pattern.short)}</p>
-        <p class="tr">${esc(q2.english)}</p>
+        <p class="tr">${esc(q2.english)} ${say(q2)}</p>
         ${tempting ? `<p>Easy to mix up with: <b>${esc(pool.patterns.get(tempting.pattern).name)}</b>. ${esc(tempting.why)}</p>` : ""}
         <details><summary>The other options</summary><ul>${wrongList}</ul></details>
       </div>
       <button class="btn" onclick="Verbs.next()">Next</button>`;
     }
-    const shown = q2.shown ? `<div class="ur" dir="rtl">${esc(q2.shown.map((t) => t[0]).join(" "))}</div><div class="tr">${esc(q2.shown.map((t) => t[1]).join(" "))}</div>` : "";
+    const shown = q2.shown ? `<div class="ur" dir="rtl">${esc(q2.shown.map((t) => t[0]).join(" "))}</div><div class="tr">${esc(q2.shown.map((t) => t[1]).join(" "))} ${say(q2)}</div>` : "";
     return `<div class="card">${shown}<h3>${esc(q2.prompt)}</h3></div>${options}${feedback}`;
   }
   function progressHtml(p) {

@@ -4,7 +4,8 @@
   "scripts": {
     "build": "esbuild src/verbs/index.ts --bundle --format=iife --global-name=Verbs --target=es2020 --outfile=verbs.js",
     "typecheck": "tsc",
-    "test:verbs": "node --test tests/verbs.test.ts"
+    "test:verbs": "node --test tests/verbs.test.ts",
+    "test:security": "node --test tests/security.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -1,0 +1,13 @@
+# Netlify publishes the whole repo root. Hide everything that is not part of the app.
+/CLAUDE.md        /404.html  404!
+/package.json     /404.html  404!
+/package-lock.json /404.html 404!
+/tsconfig.json    /404.html  404!
+/.gitignore       /404.html  404!
+/.cavemanrc       /404.html  404!
+/tools/*          /404.html  404!
+/docs/*           /404.html  404!
+/tests/*          /404.html  404!
+/src/*            /404.html  404!
+/.codex/*         /404.html  404!
+/.github/*        /404.html  404!

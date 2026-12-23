@@ -1184,5 +1184,602 @@
  "pa":{"text":"چابی نہ بھلنا","tr":"chaabi na bhulna","tokens":[
   ["چابی", "chaabi", "noun", "key"],
   ["نہ", "na", "particle", "don't"],
-  ["بھلنا", "bhulna", "verb", "forget (soft command)"]]}}
+  ["بھلنا", "bhulna", "verb", "forget (soft command)"]]}},
+
+{"id":"s88","en":"My grandfather is at home.","type":"statement","tense":"present",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"hain / ne = is. A respected person takes the plural verb, even for one grandfather.",
+ "ur":{"text":"میرے دادا گھر میں ہیں","tr":"mere dada ghar mein hain","tokens":[
+  ["میرے", "mere", "pronoun", "my", "mera changes to mere before dada, chacha and other respected or plural nouns."],
+  ["دادا", "dada", "noun", "grandfather (father's father)"],
+  ["گھر", "ghar", "noun", "home"],
+  ["میں", "mein", "postposition", "in / at"],
+  ["ہیں", "hain", "auxiliary", "is / are (respectful or plural)"]]},
+ "pa":{"text":"میرے دادا گھر وچ نیں","tr":"mere dada ghar vich ne","tokens":[
+  ["میرے", "mere", "pronoun", "my", "mera changes to mere before dada, chacha and other respected or plural nouns."],
+  ["دادا", "dada", "noun", "grandfather (father's father)"],
+  ["گھر", "ghar", "noun", "home"],
+  ["وچ", "vich", "postposition", "in / at"],
+  ["نیں", "ne", "auxiliary", "is / are (respectful or plural)"]]}},
+
+{"id":"s89","en":"My uncle came yesterday.","type":"statement","tense":"simple past",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"aaye is the past form of aana (respectful / plural), so kal means yesterday here.",
+ "ur":{"text":"میرے چچا کل آئے","tr":"mere chacha kal aaye","tokens":[
+  ["میرے", "mere", "pronoun", "my", "mera changes to mere before dada, chacha and other respected or plural nouns."],
+  ["چچا", "chacha", "noun", "uncle (father's brother)"],
+  ["کل", "kal", "adverb", "yesterday", "kal means yesterday OR tomorrow. The verb tense decides."],
+  ["آئے", "aaye", "verb", "came (respectful / plural)", "aaya (m), aayi (f), aaye (plural or respectful)."]]},
+ "pa":{"text":"میرے چاچا کل آئے","tr":"mere chacha kal aaye","tokens":[
+  ["میرے", "mere", "pronoun", "my", "mera changes to mere before dada, chacha and other respected or plural nouns."],
+  ["چاچا", "chacha", "noun", "uncle (father's brother)"],
+  ["کل", "kal", "adverb", "yesterday", "Past verb, so yesterday."],
+  ["آئے", "aaye", "verb", "came (respectful / plural)", "aaya (m), aayi (f), aaye (plural or respectful)."]]}},
+
+{"id":"s90","en":"Where is my sister?","type":"question","tense":"present",
+ "typeWhy":"kahan / kithe is a question word, so this is a question. It means \"where\".",
+ "tenseWhy":"hai / ae = is.",
+ "ur":{"text":"میری بہن کہاں ہے؟","tr":"meri behen kahan hai?","tokens":[
+  ["میری", "meri", "pronoun", "my (with a feminine noun)", "mera (m), meri (f)."],
+  ["بہن", "behen", "noun", "sister"],
+  ["کہاں", "kahan", "question", "where"],
+  ["ہے", "hai", "auxiliary", "is"]]},
+ "pa":{"text":"میری بھین کتھے اے؟","tr":"meri bhain kithe ae?","tokens":[
+  ["میری", "meri", "pronoun", "my (with a feminine noun)", "mera (m), meri (f)."],
+  ["بھین", "bhain", "noun", "sister"],
+  ["کتھے", "kithe", "question", "where"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s91","en":"Is your sister at school?","type":"question","tense":"present",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"hai / ae = is.",
+ "ur":{"text":"کیا تمہاری بہن اسکول میں ہے؟","tr":"kya tumhari behen school mein hai?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["تمہاری", "tumhari", "pronoun", "your (with a feminine noun)", "tumhara (m), tumhari (f)."],
+  ["بہن", "behen", "noun", "sister"],
+  ["اسکول", "school", "noun", "school"],
+  ["میں", "mein", "postposition", "in / at"],
+  ["ہے", "hai", "auxiliary", "is"]]},
+ "pa":{"text":"کی تہاڈی بھین اسکول وچ اے؟","tr":"ki tuhadi bhain school vich ae?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["تہاڈی", "tuhadi", "pronoun", "your (with a feminine noun)", "tumhara (m), tumhari (f)."],
+  ["بھین", "bhain", "noun", "sister"],
+  ["اسکول", "school", "noun", "school"],
+  ["وچ", "vich", "postposition", "in / at"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s92","en":"Grandmother is making roti.","type":"statement","tense":"present continuous",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb stem + rahi + hain = is ___-ing. It is rahi (not raha) because grandmother is female.",
+ "ur":{"text":"دادی روٹی پکا رہی ہیں","tr":"dadi roti paka rahi hain","tokens":[
+  ["دادی", "dadi", "noun", "grandmother (father's mother)"],
+  ["روٹی", "roti", "noun", "roti / bread"],
+  ["پکا", "paka", "verb", "cook (verb stem)", "The stem is the verb without -na: pakana becomes paka."],
+  ["رہی", "rahi", "auxiliary", "-ing marker (feminine)", "raha (m), rahi (f)."],
+  ["ہیں", "hain", "auxiliary", "is / are (respectful or plural)"]]},
+ "pa":{"text":"دادی روٹی پکا رہی اے","tr":"dadi roti paka rahi ae","tokens":[
+  ["دادی", "dadi", "noun", "grandmother (father's mother)"],
+  ["روٹی", "roti", "noun", "roti / bread"],
+  ["پکا", "paka", "verb", "cook (verb stem)", "The stem is the verb without -na: pakana becomes paka."],
+  ["رہی", "rahi", "auxiliary", "-ing marker (feminine)", "raha (m), rahi (f)."],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s93","en":"Grandfather will come tomorrow.","type":"statement","tense":"future",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"aayenge / aawan ge = will come. ge is the respectful future marker, and the verb is future, so kal means tomorrow.",
+ "ur":{"text":"دادا کل آئیں گے","tr":"dada kal aayen ge","tokens":[
+  ["دادا", "dada", "noun", "grandfather"],
+  ["کل", "kal", "adverb", "tomorrow", "Future verb, so tomorrow."],
+  ["آئیں", "aayen", "verb", "come (respectful form)"],
+  ["گے", "ge", "auxiliary", "will (future marker, plural / respectful)", "ga (m), gi (f), ge (plural or respectful)."]]},
+ "pa":{"text":"دادا کل آؤن گے","tr":"dada kal aawan ge","tokens":[
+  ["دادا", "dada", "noun", "grandfather"],
+  ["کل", "kal", "adverb", "tomorrow", "Future verb, so tomorrow."],
+  ["آؤن", "aawan", "verb", "come (respectful form)"],
+  ["گے", "ge", "auxiliary", "will (future marker, plural / respectful)", "ga (m), gi (f), ge (plural or respectful)."]]}},
+
+{"id":"s94","en":"My brother does not eat meat.","type":"statement","tense":"present habitual",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"nahin / nai goes right before the verb. khaata (m) is the habitual form of khaana, and negatives drop hai.",
+ "ur":{"text":"میرا بھائی گوشت نہیں کھاتا","tr":"mera bhai gosht nahin khaata","tokens":[
+  ["میرا", "mera", "pronoun", "my (with a masculine noun)"],
+  ["بھائی", "bhai", "noun", "brother"],
+  ["گوشت", "gosht", "noun", "meat"],
+  ["نہیں", "nahin", "particle", "not"],
+  ["کھاتا", "khaata", "verb", "eat (habitual, masculine)"]]},
+ "pa":{"text":"میرا بھرا گوشت نئیں کھاندا","tr":"mera bhra gosht nai khanda","tokens":[
+  ["میرا", "mera", "pronoun", "my (with a masculine noun)"],
+  ["بھرا", "bhra", "noun", "brother"],
+  ["گوشت", "gosht", "noun", "meat"],
+  ["نئیں", "nai", "particle", "not"],
+  ["کھاندا", "khanda", "verb", "eat (habitual, masculine)"]]}},
+
+{"id":"s95","en":"Did mother call?","type":"question","tense":"simple past",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"kiya / keeta is the past form of karna. phone kiya = made a call.",
+ "ur":{"text":"کیا ماں نے فون کیا؟","tr":"kya maan ne phone kiya?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["ماں", "maan", "noun", "mother"],
+  ["نے", "ne", "postposition", "(marks who did it)"],
+  ["فون", "phone", "noun", "phone"],
+  ["کیا", "kiya", "verb", "did (past of karna)", "Careful: kya (question) and kiya (did) are spelled the same in Urdu."]]},
+ "pa":{"text":"کی ماں فون کیتا؟","tr":"ki maan phone keeta?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["ماں", "maan", "noun", "mother"],
+  ["فون", "phone", "noun", "phone"],
+  ["کیتا", "keeta", "verb", "did (past of karna)", "Careful: kya (question) and kiya (did) are spelled the same in Urdu."]]}},
+
+{"id":"s96","en":"My cousin lives in the city.","type":"statement","tense":"present habitual",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"rehta / rehnda + hai = lives (a regular state).",
+ "ur":{"text":"میرا کزن شہر میں رہتا ہے","tr":"mera cousin shehar mein rehta hai","tokens":[
+  ["میرا", "mera", "pronoun", "my (with a masculine noun)"],
+  ["کزن", "cousin", "noun", "cousin"],
+  ["شہر", "shehar", "noun", "city"],
+  ["میں", "mein", "postposition", "in / at"],
+  ["رہتا", "rehta", "verb", "live / stay (habitual, masculine)"],
+  ["ہے", "hai", "auxiliary", "is"]]},
+ "pa":{"text":"میرا کزن شہر وچ رہندا اے","tr":"mera cousin shehar vich rehnda ae","tokens":[
+  ["میرا", "mera", "pronoun", "my (with a masculine noun)"],
+  ["کزن", "cousin", "noun", "cousin"],
+  ["شہر", "shehar", "noun", "city"],
+  ["وچ", "vich", "postposition", "in / at"],
+  ["رہندا", "rehnda", "verb", "live / stay (habitual, masculine)"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s97","en":"We are going to the market.","type":"statement","tense":"present continuous",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb stem + rahe + hain = are ___-ing. rahe is plural because of hum.",
+ "ur":{"text":"ہم بازار جا رہے ہیں","tr":"hum bazaar ja rahe hain","tokens":[
+  ["ہم", "hum", "pronoun", "we"],
+  ["بازار", "bazaar", "noun", "market"],
+  ["جا", "ja", "verb", "go (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural)"],
+  ["ہیں", "hain", "auxiliary", "are (with hum)"]]},
+ "pa":{"text":"اسیں بازار جا رہے آں","tr":"asin bazaar ja rahe aan","tokens":[
+  ["اسیں", "asin", "pronoun", "we"],
+  ["بازار", "bazaar", "noun", "market"],
+  ["جا", "ja", "verb", "go (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural)"],
+  ["آں", "aan", "auxiliary", "are (with asin)"]]}},
+
+{"id":"s98","en":"Bring the food.","type":"command","tense":"imperative",
+ "typeWhy":"lao / liao is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"lao / liao is the command form of laana (with tum).",
+ "ur":{"text":"کھانا لاؤ","tr":"khaana lao","tokens":[
+  ["کھانا", "khaana", "noun", "food", "khaana is also the verb \"to eat\". Here it is the noun."],
+  ["لاؤ", "lao", "verb", "bring"]]},
+ "pa":{"text":"کھانا لیاؤ","tr":"khaana liao","tokens":[
+  ["کھانا", "khaana", "noun", "food", "khaana is also the verb \"to eat\". Here it is the noun."],
+  ["لیاؤ", "liao", "verb", "bring"]]}},
+
+{"id":"s99","en":"Eat the food.","type":"command","tense":"imperative",
+ "typeWhy":"khao is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"khao is the command form of khaana (with tum). Same word, first as a noun, then as a verb.",
+ "ur":{"text":"کھانا کھاؤ","tr":"khaana khao","tokens":[
+  ["کھانا", "khaana", "noun", "food", "khaana is also the verb \"to eat\". Here it is the noun."],
+  ["کھاؤ", "khao", "verb", "eat"]]},
+ "pa":{"text":"کھانا کھاؤ","tr":"khaana khao","tokens":[
+  ["کھانا", "khaana", "noun", "food", "khaana is also the verb \"to eat\". Here it is the noun."],
+  ["کھاؤ", "khao", "verb", "eat"]]}},
+
+{"id":"s100","en":"Have some tea.","type":"command","tense":"imperative",
+ "typeWhy":"peejiye / pio is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"peejiye is the respectful command form of peena (with aap).",
+ "ur":{"text":"چائے پیجیے","tr":"chai peejiye","tokens":[
+  ["چائے", "chai", "noun", "tea"],
+  ["پیجیے", "peejiye", "verb", "drink (respectful command)"]]},
+ "pa":{"text":"چاہ پیو","tr":"chah pio","tokens":[
+  ["چاہ", "chah", "noun", "tea"],
+  ["پیو", "pio", "verb", "drink (respectful command)"]]}},
+
+{"id":"s101","en":"Is there milk?","type":"question","tense":"present",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"hai / ae = is (there is).",
+ "ur":{"text":"کیا دودھ ہے؟","tr":"kya doodh hai?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["دودھ", "doodh", "noun", "milk"],
+  ["ہے", "hai", "auxiliary", "is"]]},
+ "pa":{"text":"کی دُدھ اے؟","tr":"ki dudh ae?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["دُدھ", "dudh", "noun", "milk"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s102","en":"I need bread.","type":"statement","tense":"present",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"chahiye / chahida means \"needs\". The thing needed (roti) is what the verb agrees with.",
+ "ur":{"text":"مجھے روٹی چاہیے","tr":"mujhe roti chahiye","tokens":[
+  ["مجھے", "mujhe", "pronoun", "to me"],
+  ["روٹی", "roti", "noun", "roti / bread"],
+  ["چاہیے", "chahiye", "verb", "needed", "Urdu chahiye never changes. Punjabi changes with the thing needed: chahida (m), chahidi (f)."]]},
+ "pa":{"text":"مینوں روٹی چاہیدی اے","tr":"mainu roti chahidi ae","tokens":[
+  ["مینوں", "mainu", "pronoun", "to me"],
+  ["روٹی", "roti", "noun", "roti / bread"],
+  ["چاہیدی", "chahidi", "verb", "needed", "Urdu chahiye never changes. Punjabi changes with the thing needed: chahida (m), chahidi (f)."],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s103","en":"Father ate breakfast.","type":"statement","tense":"simple past",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"kiya / keeta is the past form of karna. nashta kiya = had breakfast, and ne marks the doer.",
+ "ur":{"text":"باپ نے ناشتہ کیا","tr":"baap ne nashta kiya","tokens":[
+  ["باپ", "baap", "noun", "father"],
+  ["نے", "ne", "postposition", "(marks who did it)"],
+  ["ناشتہ", "nashta", "noun", "breakfast"],
+  ["کیا", "kiya", "verb", "did (past of karna)"]]},
+ "pa":{"text":"پیو ناشتہ کیتا","tr":"pyo nashta keeta","tokens":[
+  ["پیو", "pyo", "noun", "father"],
+  ["ناشتہ", "nashta", "noun", "breakfast"],
+  ["کیتا", "keeta", "verb", "did (past of karna)"]]}},
+
+{"id":"s104","en":"I eat rice and daal.","type":"statement","tense":"present habitual",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb + ta / nda + hoon / aan = does it regularly.",
+ "ur":{"text":"میں چاول اور دال کھاتا ہوں","tr":"main chawal aur daal khaata hoon","tokens":[
+  ["میں", "main", "pronoun", "I"],
+  ["چاول", "chawal", "noun", "rice"],
+  ["اور", "aur", "conjunction", "and"],
+  ["دال", "daal", "noun", "daal"],
+  ["کھاتا", "khaata", "verb", "eat (habitual, masculine)"],
+  ["ہوں", "hoon", "auxiliary", "am", "Goes with main."]]},
+ "pa":{"text":"میں چول تے دال کھاندا آں","tr":"main chol te daal khanda aan","tokens":[
+  ["میں", "main", "pronoun", "I"],
+  ["چول", "chol", "noun", "rice"],
+  ["تے", "te", "conjunction", "and"],
+  ["دال", "daal", "noun", "daal"],
+  ["کھاندا", "khanda", "verb", "eat (habitual, masculine)"],
+  ["آں", "aan", "auxiliary", "am", "Goes with main."]]}},
+
+{"id":"s105","en":"Did you drink milk?","type":"question","tense":"simple past",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"piya / pita is the past form of peena, and ne marks who drank.",
+ "ur":{"text":"کیا تم نے دودھ پیا؟","tr":"kya tum ne doodh piya?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["نے", "ne", "postposition", "(marks who did it)"],
+  ["دودھ", "doodh", "noun", "milk"],
+  ["پیا", "piya", "verb", "drank (past, masculine)"]]},
+ "pa":{"text":"کی تسی دُدھ پیتا؟","tr":"ki tusi dudh pita?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["دُدھ", "dudh", "noun", "milk"],
+  ["پیتا", "pita", "verb", "drank (past, masculine)"]]}},
+
+{"id":"s106","en":"What are you eating?","type":"question","tense":"present continuous",
+ "typeWhy":"kya / ki is a question word, so this is a question. Here it sits in the middle and means \"what\".",
+ "tenseWhy":"verb stem + rahe + ho = are ___-ing.",
+ "ur":{"text":"تم کیا کھا رہے ہو؟","tr":"tum kya kha rahe ho?","tokens":[
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["کیا", "kya", "question", "what"],
+  ["کھا", "kha", "verb", "eat (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural / with tum)"],
+  ["ہو", "ho", "auxiliary", "are (with tum / tusi)"]]},
+ "pa":{"text":"تسی کی کھا رہے او؟","tr":"tusi ki kha rahe o?","tokens":[
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["کی", "ki", "question", "what"],
+  ["کھا", "kha", "verb", "eat (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural / with tum)"],
+  ["او", "o", "auxiliary", "are (with tum / tusi)"]]}},
+
+{"id":"s107","en":"The salan is very spicy.","type":"statement","tense":"present",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"hai / ae = is.",
+ "ur":{"text":"سالن بہت تیکھا ہے","tr":"salan bahut teekha hai","tokens":[
+  ["سالن", "salan", "noun", "salan (curry)"],
+  ["بہت", "bahut", "adverb", "very"],
+  ["تیکھا", "teekha", "adjective", "spicy"],
+  ["ہے", "hai", "auxiliary", "is"]]},
+ "pa":{"text":"سالن بوہت تیکھا اے","tr":"salan bohat teekha ae","tokens":[
+  ["سالن", "salan", "noun", "salan (curry)"],
+  ["بوہت", "bohat", "adverb", "very"],
+  ["تیکھا", "teekha", "adjective", "spicy"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s108","en":"Don't drink cold water.","type":"command","tense":"imperative",
+ "typeWhy":"mat / na before a command verb means \"do not\". piyo / pio is the command form, so it is still a command.",
+ "tenseWhy":"piyo / pio is the command form of peena (with tum).",
+ "ur":{"text":"ٹھنڈا پانی مت پیو","tr":"thanda paani mat piyo","tokens":[
+  ["ٹھنڈا", "thanda", "adjective", "cold"],
+  ["پانی", "paani", "noun", "water"],
+  ["مت", "mat", "particle", "don't"],
+  ["پیو", "piyo", "verb", "drink"]]},
+ "pa":{"text":"ٹھنڈا پانی نہ پیو","tr":"thanda paani na pio","tokens":[
+  ["ٹھنڈا", "thanda", "adjective", "cold"],
+  ["پانی", "paani", "noun", "water"],
+  ["نہ", "na", "particle", "don't"],
+  ["پیو", "pio", "verb", "drink"]]}},
+
+{"id":"s109","en":"Will you drink milk?","type":"question","tense":"future",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"verb + o + ge = will do. ge is the plural / respectful future marker.",
+ "ur":{"text":"کیا تم دودھ پیو گے؟","tr":"kya tum doodh piyo ge?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["دودھ", "doodh", "noun", "milk"],
+  ["پیو", "piyo", "verb", "drink (you form)"],
+  ["گے", "ge", "auxiliary", "will (future marker, plural / respectful)"]]},
+ "pa":{"text":"کی تسی دُدھ پیو گے؟","tr":"ki tusi dudh pio ge?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["دُدھ", "dudh", "noun", "milk"],
+  ["پیو", "pio", "verb", "drink (you form)"],
+  ["گے", "ge", "auxiliary", "will (future marker, plural / respectful)"]]}},
+
+{"id":"s110","en":"Wash the glass.","type":"command","tense":"imperative",
+ "typeWhy":"dho is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"dho is the command form of dhona. lo softens the command a little.",
+ "ur":{"text":"گلاس دھو لو","tr":"glass dho lo","tokens":[
+  ["گلاس", "glass", "noun", "glass"],
+  ["دھو", "dho", "verb", "wash"],
+  ["لو", "lo", "verb", "(softens the command)", "lo = take; \"dho lo\" = go ahead and wash it."]]},
+ "pa":{"text":"گلاس دھو لو","tr":"glass dho lo","tokens":[
+  ["گلاس", "glass", "noun", "glass"],
+  ["دھو", "dho", "verb", "wash"],
+  ["لو", "lo", "verb", "(softens the command)", "lo = take; \"dho lo\" = go ahead and wash it."]]}},
+
+{"id":"s111","en":"Cut the apple.","type":"command","tense":"imperative",
+ "typeWhy":"kaato / waddho is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"kaato / waddho is the command form of kaatna / waddhna (with tum).",
+ "ur":{"text":"سیب کاٹو","tr":"seb kaato","tokens":[
+  ["سیب", "seb", "noun", "apple"],
+  ["کاٹو", "kaato", "verb", "cut"]]},
+ "pa":{"text":"سیب وڈھو","tr":"seb waddho","tokens":[
+  ["سیب", "seb", "noun", "apple"],
+  ["وڈھو", "waddho", "verb", "cut"]]}},
+
+{"id":"s112","en":"Put the plate on the table.","type":"command","tense":"imperative",
+ "typeWhy":"rakho is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"rakho is the command form of rakhna (with tum).",
+ "ur":{"text":"پلیٹ میز پر رکھو","tr":"plate mez par rakho","tokens":[
+  ["پلیٹ", "plate", "noun", "plate"],
+  ["میز", "mez", "noun", "table"],
+  ["پر", "par", "postposition", "on"],
+  ["رکھو", "rakho", "verb", "put"]]},
+ "pa":{"text":"پلیٹ میز اتے رکھو","tr":"plate mez ute rakho","tokens":[
+  ["پلیٹ", "plate", "noun", "plate"],
+  ["میز", "mez", "noun", "table"],
+  ["اتے", "ute", "postposition", "on"],
+  ["رکھو", "rakho", "verb", "put"]]}},
+
+{"id":"s113","en":"Call father.","type":"command","tense":"imperative",
+ "typeWhy":"bulao is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"bulao is the command form of bulana (with tum).",
+ "ur":{"text":"باپ کو بلاؤ","tr":"baap ko bulao","tokens":[
+  ["باپ", "baap", "noun", "father"],
+  ["کو", "ko", "postposition", "to"],
+  ["بلاؤ", "bulao", "verb", "call"]]},
+ "pa":{"text":"پیو نوں بلاؤ","tr":"pyo noon bulao","tokens":[
+  ["پیو", "pyo", "noun", "father"],
+  ["نوں", "noon", "postposition", "to"],
+  ["بلاؤ", "bulao", "verb", "call"]]}},
+
+{"id":"s114","en":"Sit and eat.","type":"command","tense":"imperative",
+ "typeWhy":"baitho and khao is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"baitho and khao are command forms (with tum). Two commands joined by \"and\".",
+ "ur":{"text":"بیٹھو اور کھاؤ","tr":"baitho aur khao","tokens":[
+  ["بیٹھو", "baitho", "verb", "sit"],
+  ["اور", "aur", "conjunction", "and"],
+  ["کھاؤ", "khao", "verb", "eat"]]},
+ "pa":{"text":"بیٹھو تے کھاؤ","tr":"baitho te khao","tokens":[
+  ["بیٹھو", "baitho", "verb", "sit"],
+  ["تے", "te", "conjunction", "and"],
+  ["کھاؤ", "khao", "verb", "eat"]]}},
+
+{"id":"s115","en":"Tell me.","type":"command","tense":"imperative",
+ "typeWhy":"batao / daso is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"batao / daso is the command form of batana / dasna (with tum).",
+ "ur":{"text":"مجھے بتاؤ","tr":"mujhe batao","tokens":[
+  ["مجھے", "mujhe", "pronoun", "to me"],
+  ["بتاؤ", "batao", "verb", "tell"]]},
+ "pa":{"text":"مینوں دسو","tr":"mainu daso","tokens":[
+  ["مینوں", "mainu", "pronoun", "to me"],
+  ["دسو", "daso", "verb", "tell"]]}},
+
+{"id":"s116","en":"Open the book.","type":"command","tense":"imperative",
+ "typeWhy":"kholo is the command form of the verb and nobody is named, so it is a command.",
+ "tenseWhy":"kholo is the command form of kholna (with tum).",
+ "ur":{"text":"کتاب کھولو","tr":"kitaab kholo","tokens":[
+  ["کتاب", "kitaab", "noun", "book"],
+  ["کھولو", "kholo", "verb", "open"]]},
+ "pa":{"text":"کتاب کھولو","tr":"kitaab kholo","tokens":[
+  ["کتاب", "kitaab", "noun", "book"],
+  ["کھولو", "kholo", "verb", "open"]]}},
+
+{"id":"s117","en":"Are you coming?","type":"question","tense":"present continuous",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"verb stem + rahe + ho = are ___-ing.",
+ "ur":{"text":"کیا تم آ رہے ہو؟","tr":"kya tum aa rahe ho?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["آ", "aa", "verb", "come (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural / with tum)"],
+  ["ہو", "ho", "auxiliary", "are (with tum / tusi)"]]},
+ "pa":{"text":"کی تسی آ رہے او؟","tr":"ki tusi aa rahe o?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["آ", "aa", "verb", "come (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural / with tum)"],
+  ["او", "o", "auxiliary", "are (with tum / tusi)"]]}},
+
+{"id":"s118","en":"Why are you crying?","type":"question","tense":"present continuous",
+ "typeWhy":"kyun / kyon is a question word, so this is a question. It means \"why\".",
+ "tenseWhy":"verb stem + rahe + ho = are ___-ing.",
+ "ur":{"text":"تم کیوں رو رہے ہو؟","tr":"tum kyun ro rahe ho?","tokens":[
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["کیوں", "kyun", "question", "why"],
+  ["رو", "ro", "verb", "cry (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural / with tum)"],
+  ["ہو", "ho", "auxiliary", "are (with tum / tusi)"]]},
+ "pa":{"text":"تسی کیوں رو رہے او؟","tr":"tusi kyon ro rahe o?","tokens":[
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["کیوں", "kyon", "question", "why"],
+  ["رو", "ro", "verb", "cry (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural / with tum)"],
+  ["او", "o", "auxiliary", "are (with tum / tusi)"]]}},
+
+{"id":"s119","en":"When did you sleep?","type":"question","tense":"simple past",
+ "typeWhy":"kab / kadon is a question word, so this is a question. It means \"when\".",
+ "tenseWhy":"soye / sute is the past form of sona (plural / with tum).",
+ "ur":{"text":"تم کب سوئے؟","tr":"tum kab soye?","tokens":[
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["کب", "kab", "question", "when"],
+  ["سوئے", "soye", "verb", "slept (past, plural)"]]},
+ "pa":{"text":"تسی کدوں ستے؟","tr":"tusi kadon sute?","tokens":[
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["کدوں", "kadon", "question", "when"],
+  ["ستے", "sute", "verb", "slept (past, plural)"]]}},
+
+{"id":"s120","en":"Where did you put the key?","type":"question","tense":"simple past",
+ "typeWhy":"kahan / kithe is a question word, so this is a question. It means \"where\".",
+ "tenseWhy":"rakhi is the past form of rakhna. It ends in -i because the key (chaabi) is feminine.",
+ "ur":{"text":"تم نے چابی کہاں رکھی؟","tr":"tum ne chaabi kahan rakhi?","tokens":[
+  ["تم", "tum", "pronoun", "you (casual)"],
+  ["نے", "ne", "postposition", "(marks who did it)"],
+  ["چابی", "chaabi", "noun", "key"],
+  ["کہاں", "kahan", "question", "where"],
+  ["رکھی", "rakhi", "verb", "put (past, feminine)", "The verb agrees with the key, not with you."]]},
+ "pa":{"text":"تسی چابی کتھے رکھی؟","tr":"tusi chaabi kithe rakhi?","tokens":[
+  ["تسی", "tusi", "pronoun", "you (casual)"],
+  ["چابی", "chaabi", "noun", "key"],
+  ["کتھے", "kithe", "question", "where"],
+  ["رکھی", "rakhi", "verb", "put (past, feminine)", "The verb agrees with the key, not with you."]]}},
+
+{"id":"s121","en":"The guests were eating.","type":"statement","tense":"past continuous",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb stem + rahe + the / san = were ___-ing.",
+ "ur":{"text":"مہمان کھانا کھا رہے تھے","tr":"mehmaan khaana kha rahe the","tokens":[
+  ["مہمان", "mehmaan", "noun", "guests"],
+  ["کھانا", "khaana", "noun", "food", "khaana is also the verb \"to eat\". Here it is the noun."],
+  ["کھا", "kha", "verb", "eat (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural)"],
+  ["تھے", "the", "auxiliary", "were (plural)"]]},
+ "pa":{"text":"مہمان کھانا کھا رہے سن","tr":"mehmaan khaana kha rahe san","tokens":[
+  ["مہمان", "mehmaan", "noun", "guests"],
+  ["کھانا", "khaana", "noun", "food", "khaana is also the verb \"to eat\". Here it is the noun."],
+  ["کھا", "kha", "verb", "eat (verb stem)"],
+  ["رہے", "rahe", "auxiliary", "-ing marker (plural)"],
+  ["سن", "san", "auxiliary", "were (plural)"]]}},
+
+{"id":"s122","en":"I was reading a book.","type":"statement","tense":"past continuous",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb stem + raha + tha / si = was ___-ing.",
+ "ur":{"text":"میں کتاب پڑھ رہا تھا","tr":"main kitaab parh raha tha","tokens":[
+  ["میں", "main", "pronoun", "I"],
+  ["کتاب", "kitaab", "noun", "book"],
+  ["پڑھ", "parh", "verb", "read (verb stem)"],
+  ["رہا", "raha", "auxiliary", "-ing marker (masculine)"],
+  ["تھا", "tha", "auxiliary", "was"]]},
+ "pa":{"text":"میں کتاب پڑھ ریا سی","tr":"main kitaab parh reya si","tokens":[
+  ["میں", "main", "pronoun", "I"],
+  ["کتاب", "kitaab", "noun", "book"],
+  ["پڑھ", "parh", "verb", "read (verb stem)"],
+  ["ریا", "reya", "auxiliary", "-ing marker (masculine)"],
+  ["سی", "si", "auxiliary", "was"]]}},
+
+{"id":"s123","en":"He will not come tomorrow.","type":"statement","tense":"future",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"nahin / nai before the verb makes it negative. aayega / aawega = will come.",
+ "ur":{"text":"وہ کل نہیں آئے گا","tr":"woh kal nahin aaye ga","tokens":[
+  ["وہ", "woh", "pronoun", "he / she"],
+  ["کل", "kal", "adverb", "tomorrow", "Future verb, so tomorrow."],
+  ["نہیں", "nahin", "particle", "not"],
+  ["آئے", "aaye", "verb", "come (he / she form)"],
+  ["گا", "ga", "auxiliary", "will (future marker, masculine)", "Women say gi."]]},
+ "pa":{"text":"اوہ کل نئیں آوے گا","tr":"oh kal nai aawe ga","tokens":[
+  ["اوہ", "oh", "pronoun", "he / she"],
+  ["کل", "kal", "adverb", "tomorrow", "Future verb, so tomorrow."],
+  ["نئیں", "nai", "particle", "not"],
+  ["آوے", "aawe", "verb", "come (he / she form)"],
+  ["گا", "ga", "auxiliary", "will (future marker, masculine)", "Women say gi."]]}},
+
+{"id":"s124","en":"My sister will cook daal.","type":"statement","tense":"future",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"pakaye gi / pakawe gi = will cook. gi is the feminine future marker.",
+ "ur":{"text":"میری بہن دال پکائے گی","tr":"meri behen daal pakaye gi","tokens":[
+  ["میری", "meri", "pronoun", "my (with a feminine noun)", "mera (m), meri (f)."],
+  ["بہن", "behen", "noun", "sister"],
+  ["دال", "daal", "noun", "daal"],
+  ["پکائے", "pakaye", "verb", "cook (he / she form)"],
+  ["گی", "gi", "auxiliary", "will (future marker, feminine)"]]},
+ "pa":{"text":"میری بھین دال پکاوے گی","tr":"meri bhain daal pakawe gi","tokens":[
+  ["میری", "meri", "pronoun", "my (with a feminine noun)", "mera (m), meri (f)."],
+  ["بھین", "bhain", "noun", "sister"],
+  ["دال", "daal", "noun", "daal"],
+  ["پکاوے", "pakawe", "verb", "cook (he / she form)"],
+  ["گی", "gi", "auxiliary", "will (future marker, feminine)"]]}},
+
+{"id":"s125","en":"She read the book.","type":"statement","tense":"simple past",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"parhi is the past form of parhna. It ends in -i because the book (kitaab) is feminine.",
+ "ur":{"text":"اس نے کتاب پڑھی","tr":"us ne kitaab parhi","tokens":[
+  ["اس", "us", "pronoun", "he / she (before ne)", "woh changes to us before ne."],
+  ["نے", "ne", "postposition", "(marks who did it)"],
+  ["کتاب", "kitaab", "noun", "book"],
+  ["پڑھی", "parhi", "verb", "read (past, feminine)", "The verb agrees with the book, not with her."]]},
+ "pa":{"text":"اس کتاب پڑھی","tr":"us kitaab parhi","tokens":[
+  ["اس", "us", "pronoun", "he / she (before ne)", "woh changes to us before ne."],
+  ["کتاب", "kitaab", "noun", "book"],
+  ["پڑھی", "parhi", "verb", "read (past, feminine)", "The verb agrees with the book, not with her."]]}},
+
+{"id":"s126","en":"We saw the city.","type":"statement","tense":"simple past",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"dekha / vekhya is the past form of dekhna.",
+ "ur":{"text":"ہم نے شہر دیکھا","tr":"hum ne shehar dekha","tokens":[
+  ["ہم", "hum", "pronoun", "we"],
+  ["نے", "ne", "postposition", "(marks who did it)"],
+  ["شہر", "shehar", "noun", "city"],
+  ["دیکھا", "dekha", "verb", "saw (past, masculine)"]]},
+ "pa":{"text":"اسیں شہر ویکھیا","tr":"asin shehar vekhya","tokens":[
+  ["اسیں", "asin", "pronoun", "we"],
+  ["شہر", "shehar", "noun", "city"],
+  ["ویکھیا", "vekhya", "verb", "saw (past, masculine)"]]}},
+
+{"id":"s127","en":"The boy writes every day.","type":"statement","tense":"present habitual",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"verb + ta / nda + hai = does it regularly. roz = every day.",
+ "ur":{"text":"لڑکا روز لکھتا ہے","tr":"larka roz likhta hai","tokens":[
+  ["لڑکا", "larka", "noun", "boy"],
+  ["روز", "roz", "adverb", "every day"],
+  ["لکھتا", "likhta", "verb", "write (habitual, masculine)"],
+  ["ہے", "hai", "auxiliary", "is"]]},
+ "pa":{"text":"منڈا روز لکھدا اے","tr":"munda roz likhda ae","tokens":[
+  ["منڈا", "munda", "noun", "boy"],
+  ["روز", "roz", "adverb", "every day"],
+  ["لکھدا", "likhda", "verb", "write (habitual, masculine)"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s128","en":"My mother is not at home.","type":"statement","tense":"present",
+ "typeWhy":"No question word and no command form, so it is a statement.",
+ "tenseWhy":"nahin / nai goes before hain / ae to make \"is\" negative.",
+ "ur":{"text":"میری ماں گھر میں نہیں ہیں","tr":"meri maan ghar mein nahin hain","tokens":[
+  ["میری", "meri", "pronoun", "my (with a feminine noun)", "mera (m), meri (f)."],
+  ["ماں", "maan", "noun", "mother"],
+  ["گھر", "ghar", "noun", "home"],
+  ["میں", "mein", "postposition", "in / at"],
+  ["نہیں", "nahin", "particle", "not"],
+  ["ہیں", "hain", "auxiliary", "is / are (respectful or plural)"]]},
+ "pa":{"text":"میری ماں گھر وچ نئیں اے","tr":"meri maan ghar vich nai ae","tokens":[
+  ["میری", "meri", "pronoun", "my (with a feminine noun)", "mera (m), meri (f)."],
+  ["ماں", "maan", "noun", "mother"],
+  ["گھر", "ghar", "noun", "home"],
+  ["وچ", "vich", "postposition", "in / at"],
+  ["نئیں", "nai", "particle", "not"],
+  ["اے", "ae", "auxiliary", "is"]]}},
+
+{"id":"s129","en":"Do you know my name?","type":"question","tense":"present habitual",
+ "typeWhy":"kya / ki at the start turns a statement into a yes/no question.",
+ "tenseWhy":"verb + te / nde + hain / o = do you know (a regular state).",
+ "ur":{"text":"کیا آپ میرا نام جانتے ہیں؟","tr":"kya aap mera naam jaante hain?","tokens":[
+  ["کیا", "kya", "question", "(starts a yes/no question)"],
+  ["آپ", "aap", "pronoun", "you (respectful)"],
+  ["میرا", "mera", "pronoun", "my (with a masculine noun)"],
+  ["نام", "naam", "noun", "name"],
+  ["جانتے", "jaante", "verb", "know (habitual, respectful)"],
+  ["ہیں", "hain", "auxiliary", "is / are (respectful or plural)"]]},
+ "pa":{"text":"کی تسی میرا ناں جاندے او؟","tr":"ki tusi mera naa jande o?","tokens":[
+  ["کی", "ki", "question", "(starts a yes/no question)"],
+  ["تسی", "tusi", "pronoun", "you (respectful)"],
+  ["میرا", "mera", "pronoun", "my (with a masculine noun)"],
+  ["ناں", "naa", "noun", "name"],
+  ["جاندے", "jande", "verb", "know (habitual, respectful)"],
+  ["او", "o", "auxiliary", "are (with tum / tusi)"]]}}
 ]

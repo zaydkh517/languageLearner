@@ -52,7 +52,7 @@ function mergeStates(a, b) {
     const x = newer.cards[id], y = older.cards[id];
     cards[id] = !y || (x && x.right + x.wrong >= y.right + y.wrong) ? x : y;
   }
-  return { ...newer, cards, xp: Math.max(a.xp, b.xp), updated: newer.updated };
+  return { ...newer, cards, xp: Math.max(a.xp, b.xp), best: Math.max(a.best, b.best), updated: newer.updated };
 }
 
 // ---------- Sync ----------

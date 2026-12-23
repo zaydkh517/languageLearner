@@ -11,6 +11,7 @@ export interface Host {
   rerender(): void;               // redraw the Grammar tab
   cheer(text: string): void;      // little "+5 XP" animation
   buzz(ms: number): void;
+  speakBtn(name: string): string; // 🔊 button for an audio file, or '' if it doesn't exist
 }
 
 let host: Host;
@@ -81,6 +82,9 @@ export function render(): string {
 const select = (onchange: string, opts: [string, string, boolean][]) =>
   `<select onchange="${onchange}">${opts.map(([v, l, on]) => `<option value="${v}"${on ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 
+// The correct sentence's audio file (made by tools/make_audio.py).
+const say = (q: Question) => host.speakBtn(`v-${q.verb}-${q.pattern}-${q.subject}`);
+
 function questionHtml(q: Question): string {
   const done = q.answer !== null;
   const showsUrdu = q.mode !== 'identify';
@@ -103,7 +107,7 @@ function questionHtml(q: Question): string {
         <h3>${ok ? 'Correct! +5 XP' : 'Not quite'}</h3>
         ${host.chipsHtml(q.tokens)}
         <p><b>${esc(pattern.name)}</b> (${[pattern.tense, pattern.aspect, pattern.mood].filter(Boolean).join(' · ')}): ${esc(pattern.short)}</p>
-        <p class="tr">${esc(q.english)}</p>
+        <p class="tr">${esc(q.english)} ${say(q)}</p>
         ${tempting ? `<p>Easy to mix up with: <b>${esc(pool!.patterns.get(tempting.pattern)!.name)}</b>. ${esc(tempting.why)}</p>` : ''}
         <details><summary>The other options</summary><ul>${wrongList}</ul></details>
       </div>
@@ -111,7 +115,7 @@ function questionHtml(q: Question): string {
   }
 
   const shown = q.shown
-    ? `<div class="ur" dir="rtl">${esc(q.shown.map(t => t[0]).join(' '))}</div><div class="tr">${esc(q.shown.map(t => t[1]).join(' '))}</div>` : '';
+    ? `<div class="ur" dir="rtl">${esc(q.shown.map(t => t[0]).join(' '))}</div><div class="tr">${esc(q.shown.map(t => t[1]).join(' '))} ${say(q)}</div>` : '';
   return `<div class="card">${shown}<h3>${esc(q.prompt)}</h3></div>${options}${feedback}`;
 }
 

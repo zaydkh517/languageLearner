@@ -7,7 +7,7 @@ const DAY = 864e5;
 
 // Spaced repetition. A card's "box" (0-5) sets how long until it is due again,
 // and the box also decides the mastery level shown to the learner.
-const GAPS = [0, 10 * MIN, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+const GAPS = [0, 10 * MIN, DAY, 3 * DAY, 5 * DAY, 14 * DAY];
 const LEVELS = ['needs work', 'basic', 'basic', 'proficient', 'proficient', 'mastered'];
 const LEVEL_ORDER = ['new', 'needs work', 'basic', 'proficient', 'mastered'];
 const MAX_BOX = GAPS.length - 1;
@@ -18,7 +18,6 @@ const MAX_REVIEWS = 20; // due reviews per session
 const AHEAD_SIZE = 10;  // cards per "review ahead" session
 const PAGE_SIZE = 50;   // word bank rows shown at a time
 const MAX_EXAMPLES = 3; // example sentences shown per word
-const DAILY_GOAL = 10;  // cards answered per day to fill the goal ring
 
 const view = document.querySelector('#view');
 const icon = (name, cls = '') => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
@@ -33,6 +32,8 @@ let session = null; // { queue, total, right, wrong } for the current practice r
 let revealed = false;
 let wordLimit = PAGE_SIZE;
 let grammar = { mode: 'learn', lang: 'ur', token: null, q: null, m: null };
+let guideData = { topics: [], places: [] }; // data/guide.json: rule topics + phrases by place
+let guideUi = { part: 'rules', topic: null, place: 'all', q: '' };
 
 // ---------- Saved progress ----------
 
@@ -62,6 +63,8 @@ function migrate(s) {
   }
   s.quiz ??= { right: 0, wrong: 0 };
   s.verifiedOnly ??= false;
+  s.best = Math.max(+s.best || 0, s.streak || 0); // best streak ever
+  s.profile = cleanProfile(s.profile);
   s.goalDay ??= 0;   // which day goalCount belongs to
   s.goalCount ??= 0; // cards answered today
   s.verbs = Verbs.sanitize(s.verbs); // Verb challenge progress (verbs.js, built from src/verbs)
@@ -165,6 +168,7 @@ function grade(correct) {
   if (state.last !== today()) {
     state.streak = state.last === today() - 1 ? state.streak + 1 : 1;
     state.last = today();
+    state.best = Math.max(state.best, state.streak);
   }
 
   // Daily goal ring: counts every answer, resets each local day.
@@ -175,7 +179,7 @@ function grade(correct) {
   revealed = false;
   showTab('practice');
   if (correct) floatText(`+${gained} XP`); else buzz(40);
-  if (state.goalCount === DAILY_GOAL) confetti(); // goal just reached
+  if (state.goalCount === state.profile.goal) confetti(); // goal just reached
 }
 
 // ---------- Feedback effects ----------
@@ -241,7 +245,7 @@ async function playAudio(name) {
   } catch { /* no file or playback blocked: stay silent */ }
 }
 const speakBtn = name => audioFiles.has(name)
-  ? `<button class="speak" aria-label="Play pronunciation" onclick="event.stopPropagation(); playAudio('${name}')">🔊</button>` : '';
+  ? `<button class="speak" aria-label="Play pronunciation" onclick="event.stopPropagation(); playAudio('${name}')">${icon('speaker')}</button>` : '';
 
 // Up to MAX_EXAMPLES example sentences for a word (only verified ones in verified-only mode).
 function exampleBlock(id) {
@@ -271,13 +275,24 @@ const tabs = {
     const counts = levelCounts();
     const dueNow = pool().filter(w => state.cards[w.id]?.due <= Date.now()).length;
     const goalDone = state.goalDay === today() ? state.goalCount : 0;
+    // Word of the day: same word all day, changes at local midnight.
+    const wp = pool();
+    const wod = wp[Math.floor(new Date().setHours(0, 0, 0, 0) / 864e5) % wp.length];
     view.innerHTML = `
+      ${wod ? `<div class="card wod">
+        <small>WORD OF THE DAY</small>
+        <div class="wod-pair">
+          <div><div class="ur">${wod.ur}</div><div class="tr">${wod.urTr} · Urdu</div></div>
+          <div><div class="ur">${wod.pa}</div><div class="tr">${wod.paTr} · Punjabi</div></div>
+        </div>
+        <h2>${wod.en}</h2>
+      </div>` : ''}
       <div class="card hero">
-        <div class="ring ${goalDone >= DAILY_GOAL ? 'done' : ''}" style="--p:${Math.min(100, goalDone / DAILY_GOAL * 100)}">
-          <b>${Math.min(goalDone, DAILY_GOAL)}/${DAILY_GOAL}</b>
+        <div class="ring ${goalDone >= state.profile.goal ? 'done' : ''}" style="--p:${Math.min(100, goalDone / state.profile.goal * 100)}">
+          <b>${Math.min(goalDone, state.profile.goal)}/${state.profile.goal}</b>
         </div>
         <div>
-          <h2>${goalDone >= DAILY_GOAL ? 'Goal complete' : 'Daily goal'}</h2>
+          <h2>${goalDone >= state.profile.goal ? 'Goal complete' : 'Daily goal'}</h2>
           <div class="tr">${state.streak ? `${icon('flame', 'flame')} ${state.streak}-day streak` : 'Answer a card to start a streak'}</div>
           <div class="tr">${dueNow} due now</div>
         </div>
@@ -293,7 +308,7 @@ const tabs = {
         ${state.verifiedOnly ? '<p class="note">Showing verified content only.</p>' : ''}
       </div>
       <button class="btn" onclick="session = null; showTab('practice')">${dueNow ? `Practice · ${dueNow} due` : 'Practice'}</button>
-      <button class="btn grey" onclick="showTab('grammar')">Grammar</button>`;
+      <button class="btn alt" onclick="showTab('grammar')">Grammar</button>`;
   },
 
   practice() {
@@ -331,7 +346,7 @@ const tabs = {
     const options = list => list.map(x => `<option value="${x}">${x}</option>`).join('');
     const filter = 'wordLimit = PAGE_SIZE; renderWordList()';
     view.innerHTML = `
-      <input id="search" placeholder="Search..." oninput="${filter}">
+      <input id="search" type="search" placeholder="Search..." oninput="${filter}">
       <div class="row">
         <select id="posFilter" onchange="${filter}">
           <option value="all">All types</option>${options(posList)}
@@ -363,10 +378,23 @@ const tabs = {
       ${body}`;
   },
 
+  guide() {
+    const pick = (on, click, label) => `<button class="btn small ${on ? '' : 'grey'}" onclick="${click}">${label}</button>`;
+    view.innerHTML = `
+      <div class="row">
+        ${pick(guideUi.part === 'rules', "setGuidePart('rules')", 'Rules')}
+        ${pick(guideUi.part === 'phrases', "setGuidePart('phrases')", 'Phrases')}
+      </div>
+      <p class="note">Read-only reference. Punjabi here is my draft until family in Lahore checks it.</p>
+      ${guideUi.part === 'rules' ? guideRulesView() : guidePhrasesView()}`;
+  },
+
   profile() {
     const counts = levelCounts();
     const quizTotal = state.quiz.right + state.quiz.wrong;
+    const total = pool().length;
     view.innerHTML = `
+      ${profileCardHtml()}
       <div class="card">
         <h2>${state.xp} XP · ${state.streak}-day streak</h2>
         <div class="levels">
@@ -374,6 +402,13 @@ const tabs = {
         </div>
         <p class="tr">Grammar quiz: ${state.quiz.right} of ${quizTotal} right</p>
       </div>
+      <div class="card">
+        <b>Words learned</b>
+        <p class="note">${total - counts.new} of ${total} words started · ${counts.proficient + counts.mastered} proficient or mastered</p>
+        <div class="bar"><i style="width:${total ? (total - counts.new) / total * 100 : 0}%"></i></div>
+      </div>
+      ${statsCardHtml()}
+      ${badgesCardHtml()}
       <div class="card">
         <b>Verified only</b>
         <p class="note">Hide everything your family hasn't approved yet.
@@ -450,11 +485,16 @@ function renderWordList() {
       <div class="card word">
         <div class="w">
           <div>
-            <b>${w.en}</b> ${posPill(w.pos)} ${levelPill(levelOf(w.id))} ${verifyPill('w:' + w.id)}
-            <div class="tr">${w.urTr} ${speakBtn('w-' + w.id)} · <span class="pa">${w.paTr}</span></div>
+            <b>${w.en}</b>
+            <div class="pills">${posPill(w.pos)} ${levelPill(levelOf(w.id))} ${verifyPill('w:' + w.id)}</div>
+            <div class="tr">${w.urTr} ${speakBtn('w-' + w.id)}</div>
+            <div class="tr pa">${w.paTr}</div>
             ${w.note ? `<div class="note">${w.note}</div>` : ''}
           </div>
-          <div class="ur" dir="rtl">${w.ur}</div>
+          <div class="scripts">
+            <div class="ur" dir="rtl">${w.ur}</div>
+            <div class="ur pa" dir="rtl">${w.pa}</div>
+          </div>
         </div>
         ${exampleFor(w.id)}
       </div>`).join('') + more;
@@ -480,7 +520,14 @@ function chipsHtml(tokens, { showPos = true, selected = -1, onPick = false } = {
 function nextMeaning() {
   const pool = sentencePool();
   const s = pick(pool);
-  const decoys = shuffle(pool.filter(x => x.id !== s.id && x.en !== s.en)).slice(0, 3);
+  // Hard mode: decoys share words with the answer (most overlap first; same type/tense break ties),
+  // so the learner has to read the whole sentence. Shuffle first so equal scores vary.
+  const wordSet = x => new Set(x[grammar.lang].tokens.map(t => t[0]));
+  const mine = wordSet(s);
+  const score = x => [...wordSet(x)].filter(w => mine.has(w)).length * 2
+    + (x.type === s.type) + (x.tense === s.tense);
+  const decoys = shuffle(pool.filter(x => x.id !== s.id && x.en !== s.en))
+    .sort((a, b) => score(b) - score(a)).slice(0, 3);
   const toEnglish = Math.random() < 0.5;
   const options = shuffle([s, ...decoys]);
   grammar.m = { s, toEnglish, options, correct: options.indexOf(s), answer: null };
@@ -489,6 +536,13 @@ function nextMeaning() {
 
 // Audio exists for Urdu only (Punjabi waits for recordings).
 const sentenceSpeak = s => grammar.lang === 'ur' ? speakBtn('s-' + s.id) : '';
+
+// A sentence token has no word id, so find its word in the bank by Urdu spelling.
+// Tokens that aren't a bank word (or have no audio) get no button.
+const tokenSpeak = token => {
+  const w = grammar.lang === 'ur' && words.find(x => x.ur === token[0]);
+  return w ? speakBtn('w-' + w.id) : '';
+};
 
 function meaningView() {
   if (sentencePool().length < 2) return '<p class="note">Need at least 2 verified sentences.</p>';
@@ -515,7 +569,7 @@ function meaningView() {
   if (done) {
     const picked = lang.tokens[grammar.token];
     const detail = picked
-      ? `<div class="card"><b>${picked[1]}</b> = ${picked[3]} ${posPill(picked[2])}
+      ? `<div class="card"><b>${picked[1]}</b> ${tokenSpeak(picked)} = ${picked[3]} ${posPill(picked[2])}
            ${picked[4] ? `<p class="note">${picked[4]}</p>` : ''}</div>`
       : `<p class="tr">Tap a word to see what it means.</p>`;
     const draftNote = grammar.lang === 'pa' && !isVerified('s:' + m.s.id)
@@ -673,7 +727,8 @@ function quizView() {
   const feedback = done
     ? `<div class="card ${ok ? 'right' : 'wrong'}">
          <h3>${ok ? 'Correct! +5 XP' : `Not quite: ${q.correct}`}</h3>
-         <p>${q.why}</p><p class="tr">${q.s.en}</p>
+         <p>${q.why} ${q.target >= 0 ? tokenSpeak(lang.tokens[q.target]) : ''}</p>
+         <p class="tr">${q.s.en} ${sentenceSpeak(q.s)}</p>
        </div>
        <button class="btn" onclick="nextQuiz()">Next</button>`
     : '';
@@ -706,12 +761,88 @@ function answerQuiz(i) {
 
 function nextQuiz() { grammar.q = null; showTab('grammar'); }
 
+// ---------- Guide: rules and phrases to read and listen to (no quizzing) ----------
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const guidePick = (on, click, label) => `<button class="pick ${on ? 'on' : ''}" onclick="${click}">${label}</button>`;
+
+// One phrase or example: English, Urdu (script + transliteration + audio), Punjabi.
+const guideLine = (p, audioName) => `
+  <div class="example">
+    <div>${esc(p.en)}</div>
+    <div class="ur small" dir="rtl">${esc(p.ur)}</div>
+    <div class="tr">${esc(p.urTr)} ${speakBtn(audioName)}</div>
+    <div class="pa"><span dir="rtl">${esc(p.pa)}</span> · ${esc(p.paTr)}</div>
+  </div>`;
+
+const guideTable = t => `
+  <div class="tbl-wrap"><table class="tbl">
+    <tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+    ${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
+  </table></div>`;
+
+// Each section folds open, so a long topic can be skimmed by its headings.
+const guideSection = (s, open) => `
+  <details class="card guide-sec" ${open ? 'open' : ''}>
+    <summary>${esc(s.h)}</summary>
+    ${s.text ? `<p class="note">${esc(s.text)}</p>` : ''}
+    ${s.table ? guideTable(s.table) : ''}
+    ${(s.ex || []).map(e => guideLine(e, 'g-' + e.id)).join('')}
+  </details>`;
+
+function guideRulesView() {
+  const topic = guideData.topics.find(t => t.id === guideUi.topic);
+  if (!topic) {
+    return guideData.topics.map(t => `
+      <div class="card" onclick="openGuideTopic('${t.id}')">
+        <h2>${esc(t.title)}</h2>
+        <p class="tr">${esc(t.blurb)}</p>
+        <span class="pill">${t.sections.length} sections</span>
+      </div>`).join('');
+  }
+  return `
+    <div class="picks">
+      ${guidePick(false, 'openGuideTopic(null)', '← All')}
+      ${guideData.topics.map(t => guidePick(t.id === topic.id, `openGuideTopic('${t.id}')`, esc(t.title))).join('')}
+    </div>
+    ${topic.sections.map((s, i) => guideSection(s, i === 0)).join('')}`;
+}
+
+function guidePhrasesView() {
+  return `
+    <input id="guide-search" type="search" placeholder="Search phrases (English, Urdu or Punjabi)" value="${esc(guideUi.q)}" oninput="searchGuide(this.value)">
+    <div class="picks">
+      ${guidePick(guideUi.place === 'all', "setGuidePlace('all')", 'All')}
+      ${guideData.places.map(p => guidePick(guideUi.place === p.id, `setGuidePlace('${p.id}')`, esc(p.title))).join('')}
+    </div>
+    <div id="guide-list">${guidePhraseList()}</div>`;
+}
+
+// Phrase cards for the chosen place (or all), filtered by the search text.
+function guidePhraseList() {
+  const q = guideUi.q.trim().toLowerCase();
+  const match = p => !q || [p.en, p.urTr, p.paTr, p.ur, p.pa].some(t => t.toLowerCase().includes(q));
+  const html = guideData.places
+    .filter(pl => guideUi.place === 'all' || pl.id === guideUi.place)
+    .map(pl => {
+      const list = pl.phrases.filter(match);
+      return list.length ? `<div class="card"><h2>${esc(pl.title)}</h2>${list.map(p => guideLine(p, 'p-' + p.id)).join('')}</div>` : '';
+    }).join('');
+  return html || '<p class="note">No phrases match.</p>';
+}
+
+function setGuidePart(part) { guideUi.part = part; showTab('guide'); }
+function openGuideTopic(id) { guideUi.topic = id; showTab('guide'); window.scrollTo(0, 0); }
+function setGuidePlace(id)  { guideUi.place = id; showTab('guide'); }
+function searchGuide(text)  { guideUi.q = text; document.querySelector('#guide-list').innerHTML = guidePhraseList(); }
+
 // ---------- App shell ----------
 
 let lastScreen = '';
 let lastStats = '';
 
 function showTab(name) {
+  applyProfile();
   document.querySelectorAll('nav button').forEach(b =>
     b.classList.toggle('on', b.dataset.t === name));
 
@@ -760,6 +891,8 @@ function sanitizeState(data) {
     last: +data.last || 0,
     quiz: { right: +data.quiz?.right || 0, wrong: +data.quiz?.wrong || 0 },
     verifiedOnly: !!data.verifiedOnly,
+    best: +data.best || 0,
+    profile: cleanProfile(data.profile),
     verbs: Verbs.sanitize(data.verbs),
     updated: +data.updated || 0,
   });
@@ -785,16 +918,17 @@ Verbs.init({
   rerender: () => showTab('grammar'),
   cheer: floatText,
   buzz,
+  speakBtn,
 });
 document.querySelectorAll('nav button').forEach(b =>
   b.onclick = () => { if (b.dataset.t === 'practice') session = null; showTab(b.dataset.t); });
 
 fetch('audio/index.json').then(r => r.json()).then(list => { audioFiles = new Set(list); }).catch(() => {});
 
-Promise.all(['words', 'sentences', 'examples', 'verified'].map(name =>
+Promise.all(['words', 'sentences', 'examples', 'verified', 'guide'].map(name =>
   fetch(`data/${name}.json`).then(r => r.json())
-)).then(([w, s, e, v]) => {
-  words = w; sentences = s; examples = e; verified = new Set(v.approved);
+)).then(([w, s, e, v, g]) => {
+  words = w; sentences = s; examples = e; verified = new Set(v.approved); guideData = g;
   posList = [...new Set(words.map(x => x.pos))];
   showTab('learn');
   window.syncNow?.().then(() => showTab(document.querySelector('nav .on').dataset.t));
