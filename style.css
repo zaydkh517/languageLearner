@@ -9,20 +9,20 @@
   --line: #e5e5e5;
   --text: #3c3c3c;
   --muted: #777;
-  --green: #58cc02;
-  --green-edge: #46a302;
+  --brand: #2b7fff;       /* azure: actions, progress, header */
+  --brand-edge: #1559d6;
+  --accent: #ff8a00;      /* orange, brand's complement: streak, XP, highlights */
+  --good: #58cc02;        /* only for 'correct' feedback */
   --soft: #f1f9ff;
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-  --ink: #0e3b3f;      /* deep teal: header and brand */
-  --gold: #ffb020;     /* marigold accent: streak, XP, highlights */
-  --warm: #fff6e0;
+  --warm: #fff1e0;
   --display: Fraunces, Georgia, serif;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* slight overshoot = bouncy */
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #131f24; --surface: #1f2c33; --line: #37464f; --text: #eaf2f6;
-    --muted: #9fb0ba; --soft: #243640; --shadow: none; --warm: #3a3322; --ink: #0b2a2d;
+    --muted: #9fb0ba; --soft: #243640; --shadow: none; --warm: #3d2e1c;
   }
   small { color: var(--muted); }
 }
@@ -45,7 +45,7 @@ header {
   justify-content: space-between;
   align-items: center;
   padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   font-family: var(--display);
   font-size: 26px;
@@ -59,12 +59,13 @@ h3 { font-size: 20px; }
 /* Line icons from the sprite in index.html; color follows the text */
 .ic { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
 .ic.flame, .stat .ic { fill: currentColor; }
-.ic.flame, .stat .ic { color: var(--gold); }
+.ic.flame, .stat .ic { color: var(--accent); }
 .stat .ic { margin-right: 5px; }
 .stat {
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: #fff;
+  color: #1b2b4a;
   font-family: Nunito, system-ui, sans-serif;
   font-size: 15px;
   font-weight: 800;
@@ -98,7 +99,7 @@ nav button {
   color: var(--muted);
   transition: color 0.2s;
 }
-nav button.on { color: var(--green); }
+nav button.on { color: var(--brand); }
 nav button:active .ic { transform: scale(0.85); }
 nav .ic { display: block; margin: 0 auto 2px; width: 26px; height: 26px; transition: transform 0.2s var(--spring); }
 
@@ -121,7 +122,7 @@ nav .ic { display: block; margin: 0 auto 2px; width: 26px; height: 26px; transit
 .w .ur { font-size: 28px; }
 
 .btn {
-  --bg-c: var(--green); --edge: var(--green-edge);
+  --bg-c: var(--brand); --edge: var(--brand-edge);
   display: block;
   width: 100%;
   margin-top: 10px;
@@ -223,7 +224,7 @@ input, select {
 .ur.small { font-size: 26px; }
 
 /* Quiz feedback */
-.card.right { border-color: var(--green); background: rgba(88, 204, 2, 0.12); animation: pop 0.4s var(--spring); }
+.card.right { border-color: var(--good); background: rgba(88, 204, 2, 0.12); animation: pop 0.4s var(--spring); }
 .card.wrong { border-color: #ff4b4b; background: rgba(255, 75, 75, 0.12); animation: shake 0.4s; }
 .btn.small { padding: 8px; font-size: 14px; }
 .btn:disabled { opacity: 0.9; }
@@ -239,7 +240,7 @@ input, select {
 
 /* Family review page */
 .review main { padding-bottom: 40px; }
-.review header { background: #1cb0f6; }
+.review header { background: var(--accent); }
 .review .card { text-align: left; }
 .rv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .rv-pair .ur { display: block; text-align: center; }
@@ -255,7 +256,7 @@ details { margin-top: 8px; }
 /* ---------- Motion and gamification ---------- */
 
 /* Dashboard hero: daily-goal ring + streak */
-.hero { background: var(--warm); border-color: #ffd98a; }
+.hero { background: var(--warm); border-color: #ffc98a; }
 .hero { display: flex; align-items: center; gap: 18px; text-align: left; }
 .ring {
   --p: 0;
@@ -263,7 +264,7 @@ details { margin-top: 8px; }
   flex: none;
   width: 92px; height: 92px;
   border-radius: 50%;
-  background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0);
+  background: conic-gradient(var(--brand) calc(var(--p) * 1%), var(--line) 0);
   display: grid; place-items: center;
   transition: background 0.6s;
 }
@@ -280,7 +281,7 @@ details { margin-top: 8px; }
 .bar { height: 16px; margin-bottom: 14px; overflow: hidden; border-radius: 8px; background: var(--line); }
 .bar i {
   display: block; height: 100%; min-width: 16px; border-radius: 8px;
-  background: linear-gradient(var(--green), #6fe00a);
+  background: linear-gradient(var(--brand), #5a9dff);
   box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.25);
   transition: width 0.5s var(--spring);
 }
@@ -294,7 +295,7 @@ details { margin-top: 8px; }
 /* Floating +XP and confetti, appended to <body> by JS */
 .float-xp {
   position: fixed; z-index: 20; left: 50%; top: 45%;
-  font-size: 30px; font-weight: 900; color: var(--green);
+  font-size: 30px; font-weight: 900; color: var(--accent);
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
   pointer-events: none;
   animation: floatup 0.9s ease-out forwards;
@@ -306,7 +307,7 @@ details { margin-top: 8px; }
   animation: fall var(--t, 2s) ease-in forwards;
 }
 .celebrate { animation: pop 0.6s var(--spring); }
-.celebrate .big { width: 64px; height: 64px; color: var(--gold); }
+.celebrate .big { width: 64px; height: 64px; color: var(--accent); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pop { 50% { transform: scale(1.12); } }

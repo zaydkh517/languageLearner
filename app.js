@@ -193,7 +193,7 @@ function spawn(className, text = '', style = {}) {
 function floatText(text) { spawn('float-xp', text); buzz(15); }
 
 function confetti() {
-  const colors = ['#58cc02', '#1cb0f6', '#ffc800', '#ff4b4b', '#ce82ff'];
+  const colors = ['#2b7fff', '#5a9dff', '#ff8a00', '#ffb347', '#ffffff'];
   for (let i = 0; i < 40; i++) {
     spawn('confetti', '', {
       left: Math.random() * 100 + 'vw',
