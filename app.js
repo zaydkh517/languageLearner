@@ -38,7 +38,11 @@ let grammar = { mode: 'learn', lang: 'ur', token: null, q: null, m: null };
 
 // Card shape: { box, due (ms timestamp), right, wrong, miss (last answer was wrong) }.
 let state = loadState();
-const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function save() {
+  state.updated = Date.now(); // lets sync.js tell which device's copy is newer
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  window.scheduleSync?.();
+}
 
 function loadState() {
   try {
@@ -382,6 +386,7 @@ const tabs = {
         <p class="note">Send this link to family so they can check the Punjabi and Urdu.</p>
         <a href="review.html">${location.origin}/review.html</a>
       </div>
+      ${syncCardHtml()}
       <p class="note">Progress is saved on this device. Back it up now and then.</p>
       <button class="btn" onclick="exportBackup()">Export backup</button>
       <label class="btn grey" style="text-align:center">
@@ -731,34 +736,39 @@ function exportBackup() {
   link.click();
 }
 
-// Restore progress from a backup file. Only known words and fields are kept,
-// and every value is coerced to a number or boolean, so a bad file can't
-// inject HTML or break the page.
+// Rebuild a state object from untrusted data (backup file or cloud copy). Only known
+// words and fields are kept, and every value is coerced to a number or boolean, so
+// bad data can't inject HTML or break the page.
+function sanitizeState(data) {
+  if (!data?.cards) throw new Error('missing cards');
+  const cards = {};
+  for (const w of words) {
+    const c = data.cards[w.id];
+    if (!c) continue;
+    cards[w.id] = {
+      box: Math.min(MAX_BOX, Math.max(0, Math.trunc(+c.box) || 0)),
+      due: +c.due || 0,
+      right: +c.right || 0,
+      wrong: +c.wrong || 0,
+      miss: !!c.miss,
+    };
+  }
+  return migrate({
+    cards,
+    xp: +data.xp || 0,
+    streak: +data.streak || 0,
+    last: +data.last || 0,
+    quiz: { right: +data.quiz?.right || 0, wrong: +data.quiz?.wrong || 0 },
+    verifiedOnly: !!data.verifiedOnly,
+    verbs: Verbs.sanitize(data.verbs),
+    updated: +data.updated || 0,
+  });
+}
+
+// Restore progress from a backup file.
 async function importBackup(file) {
   try {
-    const data = JSON.parse(await file.text());
-    if (!data.cards) throw new Error('missing cards');
-    const cards = {};
-    for (const w of words) {
-      const c = data.cards[w.id];
-      if (!c) continue;
-      cards[w.id] = {
-        box: Math.min(MAX_BOX, Math.max(0, Math.trunc(+c.box) || 0)),
-        due: +c.due || 0,
-        right: +c.right || 0,
-        wrong: +c.wrong || 0,
-        miss: !!c.miss,
-      };
-    }
-    state = migrate({
-      cards,
-      xp: +data.xp || 0,
-      streak: +data.streak || 0,
-      last: +data.last || 0,
-      quiz: { right: +data.quiz?.right || 0, wrong: +data.quiz?.wrong || 0 },
-      verifiedOnly: !!data.verifiedOnly,
-      verbs: Verbs.sanitize(data.verbs),
-    });
+    state = sanitizeState(JSON.parse(await file.text()));
     save();
     showTab('profile');
   } catch {
@@ -787,6 +797,7 @@ Promise.all(['words', 'sentences', 'examples', 'verified'].map(name =>
   words = w; sentences = s; examples = e; verified = new Set(v.approved);
   posList = [...new Set(words.map(x => x.pos))];
   showTab('learn');
+  window.syncNow?.().then(() => showTab(document.querySelector('nav .on').dataset.t));
 });
 
 navigator.storage?.persist?.(); // ask the browser not to evict saved progress

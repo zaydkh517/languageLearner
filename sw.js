@@ -1,9 +1,9 @@
 // Service worker: serves files from cache first so the app works offline.
 // Bump CACHE whenever any listed file changes, or phones keep the old version.
-const CACHE = 'learnurdu-15';
+const CACHE = 'learnurdu-16';
 // Audio files are saved as they are first played, in a cache that survives version bumps.
 const AUDIO_CACHE = 'learnurdu-audio';
-const FILES = ['./', 'index.html', 'app.js', 'verbs.js', 'style.css', 'data/words.json', 'data/sentences.json', 'data/examples.json', 'data/verified.json', 'audio/index.json', 'data/verbs/verbs.json', 'data/verbs/patterns.json', 'data/verbs/forms.json', 'data/verbs/scenarios.json', 'review.html', 'review.js', 'icon.svg', 'fonts/fraunces.woff2', 'fonts/nunito.woff2'];
+const FILES = ['./', 'index.html', 'app.js', 'sync.js', 'verbs.js', 'style.css', 'data/words.json', 'data/sentences.json', 'data/examples.json', 'data/verified.json', 'audio/index.json', 'data/verbs/verbs.json', 'data/verbs/patterns.json', 'data/verbs/forms.json', 'data/verbs/scenarios.json', 'review.html', 'review.js', 'icon.svg', 'fonts/fraunces.woff2', 'fonts/nunito.woff2'];
 
 addEventListener('install', e =>
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));

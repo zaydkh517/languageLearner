@@ -50,6 +50,14 @@ try {
   check('every part of speech has a color', noColor.length === 0, noColor.join(','));
 
   await run("showTab('grammar')");
+  check('sync merge keeps the card with more answers and the max XP', await run(`(() => {
+    const c = (r, w) => ({ box: 1, due: 0, right: r, wrong: w, miss: false });
+    const a = { cards: { x: c(5, 0), y: c(1, 0) }, xp: 10, updated: 2 };
+    const b = { cards: { x: c(1, 0), z: c(2, 0) }, xp: 30, updated: 1 };
+    const m = mergeStates(a, b);
+    return m.cards.x.right === 5 && !!m.cards.y && !!m.cards.z && m.xp === 30 && m.updated === 2;
+  })()`));
+
   // Meaning quiz: 4 distinct options, one correct, and after answering every word shows its part of speech.
   let meaningOk = true;
   for (let i = 0; i < 40; i++) {
