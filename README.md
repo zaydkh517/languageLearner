@@ -2,6 +2,9 @@
 
 A personal Urdu and Lahori Punjabi learning app: spaced-repetition flashcards, grammar drills, a verb and tense challenge, a phrase guide, and audio. It is a PWA (installable from Safari) with optional cross-device sync through Supabase.
 
+**Live app:** https://learnurdu69.netlify.app  
+**How it works** (design, sync, security, testing): [docs/how-it-works.md](docs/how-it-works.md)
+
 ## Layout
 ```
 public/        What Netlify serves (netlify.toml: publish = "public")
@@ -36,4 +39,6 @@ Bump `CACHE` in `public/sw.js` whenever a served file changes, or installed phon
 ## Notes
 - Progress is stored per browser (`localStorage`); sync is optional and per account. Sign-up should stay invite-only (see `docs/sync.md`).
 - All Punjabi is an unverified draft until family review is applied (`tools/apply_review.py`).
-- More detail for contributors and for Claude Code: `CLAUDE.md`.
+
+## License
+Viewable, not reusable: all rights reserved. See [LICENSE](LICENSE).
