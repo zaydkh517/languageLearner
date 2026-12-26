@@ -1,6 +1,6 @@
 # Cloud sync (Supabase)
 
-Code: `sync.js`. Project: qbtauoqmiepqkgiexuyl. The publishable key in `sync.js` is public by design;
+Code: `src/app/sync.js`. Project: qbtauoqmiepqkgiexuyl. The publishable key in `src/app/sync.js` is public by design;
 the row-level-security policy below is what protects data. Never put the `service_role` key in this repo.
 
 ## One-time setup (Supabase dashboard)
@@ -20,7 +20,17 @@ the row-level-security policy below is what protects data. Never put the `servic
 2. Authentication > Providers > Email: turn OFF "Confirm email" (Supabase's built-in mailer failed with a 500, so no email is used).
 3. Authentication > URL Configuration: Site URL = https://learnurdu69.netlify.app
 
-Sign-in is email + password: "Create account" once, "Sign in" on other devices. Forgotten password: reset it in the dashboard (Authentication > Users).
+## Invite-only accounts (decided: a few people the owner knows)
+1. Authentication > Sign In / Providers > Email: turn OFF "Allow new users to sign up". Strangers can then no longer create accounts (the app's "Create account" button fails for them).
+2. For each person: Authentication > Users > Add user > Create new user. Enter their email and a password, tick "Auto Confirm User", and send them the password. They use "Sign in" on the Profile tab.
+3. Forgotten password: Authentication > Users > pick the user > set a new password.
+4. Optional, caps what one account can store (the data column is free-form JSON):
+
+       alter table progress add constraint progress_size check (pg_column_size(data) < 200000);
+
+Open sign-up would also need working SMTP (the built-in mailer is rate-limited), "Confirm email" on, and CAPTCHA; not done on purpose.
+
+Sign-in is email + password, using "Sign in" on each device. ("Create account" only works while open sign-up is on, so it fails now.)
 
 ## How it merges
 Per card the copy with more answers wins; XP is the max; everything else comes from the newer copy.

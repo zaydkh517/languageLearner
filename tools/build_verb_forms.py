@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write data/verbs/verbs.json and data/verbs/forms.json from the hand-written tables below.
+"""Write public/data/verbs/verbs.json and public/data/verbs/forms.json from the hand-written tables below.
 
 Every form the app can ask about is written out in forms.json, so the app never conjugates anything.
 To add a verb: add one entry to VERBS (see docs/verbs.md), run this script, then tools/validate_verbs.py.
@@ -162,8 +162,8 @@ def main():
     def dump(path, rows):  # one row per line so a human can read and diff it
         with open(path, 'w', encoding='utf-8') as f:
             f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in rows) + '\n]\n')
-    dump('data/verbs/verbs.json', verbs_out)
-    dump('data/verbs/forms.json', forms)
+    dump('public/data/verbs/verbs.json', verbs_out)
+    dump('public/data/verbs/forms.json', forms)
     print(f'{len(verbs_out)} verbs, {len(forms)} forms written')
 
 

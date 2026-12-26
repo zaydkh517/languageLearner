@@ -2,21 +2,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import vm from 'node:vm';
 
 const file = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-// Load sync.js in a sandbox with a fake localStorage and fetch.
-function load(fetchImpl = async () => { throw new Error('unexpected fetch'); }) {
-  const store = {}, calls = [];
-  const ctx = {
-    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
-    fetch: async (url, opts) => { calls.push({ url, opts }); return fetchImpl(url, opts); },
-    document: { querySelector: () => null }, showTab() {}, Date,
-  };
-  vm.createContext(ctx);
-  const api = vm.runInContext(file('sync.js') + '\n({ api, saveSession, accessToken, mergeStates, escapeText, syncCardHtml, getAuth, signOut, sync })', ctx);
-  return { ...api, store, calls };
+// sync.js is a real ES module. It needs a few browser globals, so fake them before importing it.
+const store = {};
+let calls = [], fetchImpl;
+globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+globalThis.fetch = async (url, opts) => { calls.push({ url, opts }); return fetchImpl(url, opts); };
+const element = { classList: { toggle() {} }, set innerHTML(_) {}, dataset: {}, style: { setProperty() {} } };
+globalThis.document = { querySelector: () => element, querySelectorAll: () => [], documentElement: element, body: element };
+globalThis.matchMedia = () => ({ matches: false });
+const { registerTabs } = await import('../src/app/render.js');
+registerTabs({ profile() {} }); // signOut redraws the Profile tab; the real one needs a full DOM
+const mod = await import('../src/app/sync.js');
+
+// A clean slate for each test: empty storage, no calls, and the given fake server.
+function load(impl = async () => { throw new Error('unexpected fetch'); }) {
+  for (const k of Object.keys(store)) delete store[k];
+  calls = []; fetchImpl = impl;
+  Object.assign(mod.sync, { email: '', msg: '', busy: false });
+  return { ...mod, store, get calls() { return calls; } };
 }
 const reply = (body, ok = true, status = 200) => async () => ({ ok, status, json: async () => body });
 const session = { access_token: 'A1', refresh_token: 'R1', expires_in: 3600, user: { id: 'u1', email: 'a@b.c' } };
@@ -98,17 +104,18 @@ test('mergeStates keeps the card with more answers and the larger xp', () => {
 });
 
 test('only a publishable Supabase key is shipped, never a service key', () => {
-  for (const f of ['sync.js', 'app.js', 'index.html', 'sw.js'])
+  for (const f of ['src/app/sync.js', 'public/js/app.js', 'public/index.html', 'public/sw.js'])
     assert.ok(!/service_role|sb_secret_/.test(file(f)), f);
-  assert.match(file('sync.js'), /SUPABASE_KEY = 'sb_publishable_/);
+  assert.match(file('src/app/sync.js'), /SUPABASE_KEY = 'sb_publishable_/);
 });
 
 test('auth tokens are stored apart from progress (so they are never uploaded)', () => {
-  assert.ok(!/learnurdu-auth/.test(file('app.js').replace(/\/\/.*$/gm, '')));
+  for (const f of readdirSync(new URL('../src/app/', import.meta.url)).filter(f => f !== 'sync.js'))
+    assert.ok(!/learnurdu-auth/.test(file('src/app/' + f).replace(/\/\/.*$/gm, '')), f);
 });
 
 test('_headers: CSP blocks framing, other origins and plugins', () => {
-  const h = file('_headers');
+  const h = file('public/_headers');
   const csp = h.match(/Content-Security-Policy: (.*)/)[1];
   assert.match(h, /X-Content-Type-Options: nosniff/);
   assert.match(csp, /frame-ancestors 'none'/);
@@ -118,6 +125,6 @@ test('_headers: CSP blocks framing, other origins and plugins', () => {
 });
 
 test('no page loads a script from another origin', () => {
-  for (const f of readdirSync(new URL('..', import.meta.url)).filter(f => f.endsWith('.html')))
-    assert.ok(!/<script[^>]+src=["']?(https?:)?\/\//i.test(file(f)), f);
+  for (const f of readdirSync(new URL('../public', import.meta.url)).filter(f => f.endsWith('.html')))
+    assert.ok(!/<script[^>]+src=["']?(https?:)?\/\//i.test(file('public/' + f)), f);
 });

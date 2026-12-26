@@ -4,17 +4,17 @@
   python3 tools/add_batch.py batch.json
 
 batch.json: {"words": [...], "examples": {"word_id": [...]}, "sentences": [...]}
- - words are appended to data/words.json (bank order = learning order)
+ - words are appended to public/data/words.json (bank order = learning order)
  - examples are appended to a word's list (new or existing word); exact duplicates are skipped
- - sentences are appended to data/sentences.json
+ - sentences are appended to public/data/sentences.json
 Nothing is written if an id clashes or the result fails tools/validate.py.
 """
 import json, subprocess, sys
 
 batch = json.load(open(sys.argv[1]))
-words = json.load(open('data/words.json'))
-examples = json.load(open('data/examples.json'))
-sentences = json.load(open('data/sentences.json'))
+words = json.load(open('public/data/words.json'))
+examples = json.load(open('public/data/examples.json'))
+sentences = json.load(open('public/data/sentences.json'))
 
 have = {w['id'] for w in words}
 for w in batch.get('words', []):
@@ -43,8 +43,15 @@ def sentence_text(s):
             f' "typeWhy":{dump(s["typeWhy"])},\n "tenseWhy":{dump(s["tenseWhy"])},\n'
             f' "ur":{lang("ur")},\n "pa":{lang("pa")}}}')
 
-open('data/words.json', 'w').write('[\n' + ',\n'.join(dump(w) for w in words) + '\n]\n')
-open('data/examples.json', 'w').write('{\n' + ',\n'.join(f'{dump(k)}:{dump(v)}' for k, v in examples.items()) + '\n}\n')
-open('data/sentences.json', 'w').write('[\n' + ',\n\n'.join(sentence_text(s) for s in sentences) + '\n]\n')
+PATHS = [f'public/data/{n}.json' for n in ('words', 'examples', 'sentences')]
+originals = {p: open(p, 'rb').read() for p in PATHS}  # to roll back if the batch fails validation
+
+open('public/data/words.json', 'w').write('[\n' + ',\n'.join(dump(w) for w in words) + '\n]\n')
+open('public/data/examples.json', 'w').write('{\n' + ',\n'.join(f'{dump(k)}:{dump(v)}' for k, v in examples.items()) + '\n}\n')
+open('public/data/sentences.json', 'w').write('[\n' + ',\n\n'.join(sentence_text(s) for s in sentences) + '\n]\n')
 print(f"added {len(batch.get('words', []))} words, {added} examples, {len(batch.get('sentences', []))} sentences")
-sys.exit(subprocess.call([sys.executable, 'tools/validate.py']))
+status = subprocess.call([sys.executable, 'tools/validate.py'])
+if status:
+    for p, content in originals.items(): open(p, 'wb').write(content)
+    print('Batch rejected: data files restored to how they were.')
+sys.exit(status)

@@ -7,15 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const readVerbs = f => JSON.parse(readFileSync(new URL(`../data/verbs/${f}.json`, import.meta.url)));
-const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
+const readVerbs = f => JSON.parse(readFileSync(new URL(`../public/data/verbs/${f}.json`, import.meta.url)));
+const read = f => JSON.parse(readFileSync(new URL(`../public/data/${f}.json`, import.meta.url)));
 const words = read('words'), examples = read('examples'), sentences = read('sentences'), guide = read('guide');
 const guideItems = [...guide.topics.flatMap(t => t.sections.flatMap(s => s.ex || [])), ...guide.places.flatMap(p => p.phrases)];
 const freePort = () => new Promise(r => { const s = createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const sitePort = await freePort(), cdpPort = await freePort();
-const root = new URL('..', import.meta.url).pathname;
+const root = new URL('../public', import.meta.url).pathname; // the folder Netlify serves
 const server = spawn('python3', ['-m', 'http.server', sitePort, '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'lu-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const stop = () => { server.kill(); chrome.kill(); };
@@ -27,7 +27,7 @@ try {
   ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
   await new Promise(r => ws.onopen = r);
   ws.onmessage = e => { const m = JSON.parse(e.data);
-    if (m.id && pending[m.id]) pending[m.id](m.result);
+    if (m.id && pending[m.id]) pending[m.id](m.result ?? { result: { description: 'CDP error: ' + JSON.stringify(m.error) } });
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); };
   const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
   const run = async js => { const r = (await send('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true })).result; return r.value ?? r.description; };
@@ -36,17 +36,23 @@ try {
   const check = (name, ok, info = '') => { if (!ok) failed++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : info); };
   await send('Runtime.enable'); await send('Page.enable');
 
-  await load(''); await run('localStorage.clear()'); await load('');
+  // The app's modules are private, so give the page getters for the few values these checks read.
+  const expose = () => run(`Object.defineProperties(window, {
+    words: { get: () => __app.store.words, configurable: true }, sentences: { get: () => __app.store.sentences, configurable: true },
+    state: { get: () => __app.store.state, configurable: true }, grammar: { get: () => __app.store.grammar, configurable: true },
+    pool: { value: __app.mastery.pool, configurable: true }, meaningView: { value: __app.grammar.meaningView, configurable: true },
+    mergeStates: { value: __app.sync.mergeStates, configurable: true }, sanitizeState: { value: __app.backup.sanitizeState, configurable: true } })`);
+  await load(''); await run('localStorage.clear()'); await load(''); await expose();
   check('app loads all the data', await run('words.length') === words.length && await run('sentences.length') === sentences.length);
 
   await run("showTab('words')");
   const shown = Math.min(50, words.length);
   check('word bank pages 50 at a time', await run("document.querySelectorAll('.card.word').length") === shown);
   check('"Show more" count is right', (await run("document.querySelector('#view').innerText")).toLowerCase().includes(`show more (${words.length - shown} left)`));
-  await run("document.querySelector('#search').value='where'; wordLimit = PAGE_SIZE; renderWordList()");
+  await run("document.querySelector('#search').value='where'; resetWordList()");
   check('search finds a word', await run("document.querySelectorAll('.card.word').length") >= 1);
 
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../public/css/style.css', import.meta.url), 'utf8');
   const noColor = [...new Set(words.map(w => w.pos))].filter(p => !css.includes(`.pos-${p}`));
   check('every part of speech has a color', noColor.length === 0, noColor.join(','));
 
@@ -94,6 +100,17 @@ try {
   check('verbs mode runs 60 questions in all three modes', verbsOk);
   check('verbs progress is saved', await run("Object.keys(state.verbs.patterns).length > 0 && state.verbs.modes.target.right + state.verbs.modes.target.wrong === 20"));
 
+  // Practice flow through real clicks: the onclick attributes must reach the module functions.
+  await run("showTab('learn'); [...document.querySelectorAll('#view .btn')].find(b => b.textContent.includes('Practice')).click()");
+  await run("[...document.querySelectorAll('#view .btn')].find(b => b.textContent.includes('Learn 5 new words')).click()"); // a fresh save has nothing due
+  check('Practice button opens a session of new words', await run("!!document.querySelector('#view .flash')"));
+  await run("document.querySelector('#view .flash').click()");
+  check('tapping the card reveals the answer', await run("!!document.querySelector('#view .answer')"));
+  const before = await run('Object.keys(state.cards).length');
+  await run("[...document.querySelectorAll('#view .btn')].find(b => b.textContent === 'Got it').click()");
+  check('Got it records the answer', await run('Object.keys(state.cards).length') === before + 1 || await run('state.goalCount') >= 1);
+  await run("showTab('words'); document.querySelector('#view .btn.grey').click()");
+  check('Show more adds a page of words', await run("document.querySelectorAll('.card.word').length") === Math.min(100, words.length));
   await run("showTab('practice')");
   check('practice tab renders', (await run("document.querySelector('#view').innerText")).length > 20);
   await run("showTab('learn')");
@@ -125,13 +142,13 @@ try {
   await run("showTab('profile')");
   check('profile tab renders', (await run("document.querySelector('#view').innerText")).includes('Verified'));
 
-  await run("verified = new Set(['w:water']); toggleVerifiedOnly()");
+  await run("__app.store.verified.clear(); __app.store.verified.add('w:water'); toggleVerifiedOnly()");
   check('verified-only hides unapproved words', await run('pool().length') === 1);
   await run('toggleVerifiedOnly()');
 
   await load('review.html');
   const need = Object.values(examples).reduce((n, l) => n + l.length, 0) + words.length + sentences.length + readVerbs('forms').length
-    - JSON.parse(readFileSync(new URL('../data/verified.json', import.meta.url))).approved.length; // approved items are skipped
+    - JSON.parse(readFileSync(new URL('../public/data/verified.json', import.meta.url))).approved.length; // approved items are skipped
   check('review page queues every word, example, sentence and verb form', await run('items.length') === need, `${await run('items.length')} vs ${need}`);
 
   check('no send-so-far button before any answer', !(await run("document.body.innerText")).includes('done so far'));

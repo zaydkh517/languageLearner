@@ -1,6 +1,6 @@
 .DS_Store
 node_modules/
-audio/sample-*.mp3
+public/audio/sample-*.mp3
 .cavemanrc
 .codex/
 .github/copilot-instructions.md

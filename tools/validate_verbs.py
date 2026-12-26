@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check data/verbs/ before it ships. Exit code 1 if anything is wrong. Run from the project root:
+"""Check public/data/verbs/ before it ships. Exit code 1 if anything is wrong. Run from the project root:
     python3 tools/validate_verbs.py
 Only forms that pass can enter the question pool, because the app reads forms.json directly.
 """
@@ -8,7 +8,7 @@ from collections import defaultdict
 
 errors = []
 def err(m): errors.append(m)
-load = lambda n: json.load(open(f'data/verbs/{n}.json', encoding='utf-8'))
+load = lambda n: json.load(open(f'public/data/verbs/{n}.json', encoding='utf-8'))
 verbs, patterns, forms, sc = load('verbs'), load('patterns'), load('forms'), load('scenarios')
 
 LEVELS = {'beginner', 'intermediate', 'advanced'}

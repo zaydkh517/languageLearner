@@ -12,10 +12,10 @@ errors = []
 
 def err(msg): errors.append(msg)
 
-words = json.load(open('data/words.json'))
-examples = json.load(open('data/examples.json'))
-sentences = json.load(open('data/sentences.json'))
-approved = set(json.load(open('data/verified.json'))['approved'])
+words = json.load(open('public/data/words.json'))
+examples = json.load(open('public/data/examples.json'))
+sentences = json.load(open('public/data/sentences.json'))
+approved = set(json.load(open('public/data/verified.json'))['approved'])
 
 # Words: unique ids, required fields, valid part of speech.
 ids = [w['id'] for w in words]
@@ -53,7 +53,7 @@ for s in sentences:
 # Verified keys must point at real items.
 valid = {f'w:{w["id"]}' for w in words} | {f's:{s["id"]}' for s in sentences}
 valid |= {f'e:{wid}:{n}' for wid, lst in examples.items() for n in range(len(lst))}
-valid |= {f"v:{f['verb']}|{f['pattern']}|{f['subject']}" for f in json.load(open('data/verbs/forms.json'))}
+valid |= {f"v:{f['verb']}|{f['pattern']}|{f['subject']}" for f in json.load(open('public/data/verbs/forms.json'))}
 for k in sorted(approved - valid): err(f'verified.json has unknown key {k}')
 
 few = sum(1 for w in words if len(examples.get(w['id'], [])) < 3)

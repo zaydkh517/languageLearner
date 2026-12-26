@@ -6,7 +6,7 @@ import { LEVEL_ORDER, Pool, makeQuestion, textOf } from '../src/verbs/generator.
 import { masteryOf, record, sanitize, emptyProgress } from '../src/verbs/progress.ts';
 import type { Mode, VerbData } from '../src/verbs/types.ts';
 
-const read = (n: string) => JSON.parse(readFileSync(new URL(`../data/verbs/${n}.json`, import.meta.url), 'utf8'));
+const read = (n: string) => JSON.parse(readFileSync(new URL(`../public/data/verbs/${n}.json`, import.meta.url), 'utf8'));
 const pool = new Pool({ verbs: read('verbs'), patterns: read('patterns'), forms: read('forms'), scenarios: read('scenarios') } as VerbData);
 
 // Small seeded random generator so a failure can be reproduced.

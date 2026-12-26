@@ -1,4 +1,4 @@
-// The "Verbs" mode of the Grammar tab. app.js hands in what it owns (saved state, XP, the word-chip renderer).
+// The "Verbs" mode of the Grammar tab. src/app/main.js hands in what it owns (saved state, XP, the word-chip renderer).
 import { LEVEL_ORDER, Pool, makeQuestion } from './generator.ts';
 import { masteryOf, record, repeatedMistakes, sanitize, weightFor } from './progress.ts';
 import type { IdentifySub, Level, Mode, Progress, Question, VerbData } from './types.ts';

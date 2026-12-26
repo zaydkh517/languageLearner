@@ -1,0 +1,4 @@
+# Netlify serves only public/. Source, tests, tools and docs stay out of the site.
+# The app bundle (public/js/app.js) is built locally and committed, so there is no build command.
+[build]
+  publish = "public"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge a family review result into data/verified.json.
+"""Merge a family review result into public/data/verified.json.
 
   python3 tools/apply_review.py results.json     add approvals, list the fixes to make
   python3 tools/apply_review.py --revoke KEY...  un-approve items after editing them
@@ -8,7 +8,7 @@ Item keys: w:<word id>, e:<word id>:<n>, s:<sentence id>, v:<verb>|<pattern>|<su
 """
 import json, sys
 
-PATH = 'data/verified.json'
+PATH = 'public/data/verified.json'
 approved = set(json.load(open(PATH))['approved'])
 
 if sys.argv[1] == '--revoke':

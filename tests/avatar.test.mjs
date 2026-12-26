@@ -1,8 +1,7 @@
 // Run: node --test tests/avatar.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-const { validateAvatar, sniffImageType } = createRequire(import.meta.url)('../avatar.js');
+import { cleanProfile, validateAvatar, sniffImageType } from '../src/app/avatar.js';
 
 const JPEG = [0xff, 0xd8, 0xff, 0xe0], PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const GIF = [...'GIF89a'].map(c => c.charCodeAt(0));
@@ -36,8 +35,6 @@ test('rejects a renamed non-image (bytes do not match)', () => {
 test('rejects files over 5 MB', () => {
   assert.equal(check('me.jpg', 'image/jpeg', JPEG, 5 * 1024 * 1024 + 1).ok, false);
 });
-
-const { cleanProfile } = createRequire(import.meta.url)('../avatar.js');
 
 test('cleanProfile falls back to defaults for junk', () => {
   const d = { name: '', goal: 10, focus: 'both', theme: 'azure', avatar: '' };

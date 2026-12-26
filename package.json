@@ -1,11 +1,16 @@
 {
   "name": "learnurdu",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "esbuild src/verbs/index.ts --bundle --format=iife --global-name=Verbs --target=es2020 --outfile=verbs.js",
+    "build": "esbuild src/app/main.js --bundle --format=iife --target=es2020 --outfile=public/js/app.js",
     "typecheck": "tsc",
-    "test:verbs": "node --test tests/verbs.test.ts",
-    "test:security": "node --test tests/security.test.mjs"
+    "test": "npm run test:unit && npm run test:py && python3 tools/validate.py",
+    "test:unit": "node --test 'tests/*.test.*' 'tests/unit/*.test.*'",
+    "test:smoke": "node tests/smoke.mjs",
+    "test:py": "python3 -m unittest discover -s tests/python",
+    "test:accept": "node --test --test-timeout=120000 'tests/acceptance/*.accept.mjs'",
+    "test:all": "npm run build && npm run typecheck && npm test && npm run test:accept && npm run test:smoke"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
